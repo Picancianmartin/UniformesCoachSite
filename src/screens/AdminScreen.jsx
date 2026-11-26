@@ -3,6 +3,13 @@ import { supabase } from "../services/supabase";
 import CollectionSelector from "../components/CollectionSelector";
 import Toast from "../components/Toast";
 import {
+  DEFAULT_CATEGORIES,
+  NO_SIZE,
+  categoryLabel,
+  getCategories,
+  hasSizes,
+} from "../lib/products";
+import {
   Package,
   LogOut,
   CheckCircle,
@@ -148,8 +155,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
     collection: "",
     description: "",
     is_pronta_entrega: false,
+    no_size: false,
     stock: {},
   });
+  const [isNewCategory, setIsNewCategory] = useState(false);
 
   // --- DEFINIÇÃO DE TAMANHOS ---
   const ALL_SIZES = ["PP", "P", "M", "G", "GG", "XG", "G1", "G2", "G3"];
@@ -192,8 +201,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       collection: product.collection || "",
       description: product.description || "",
       is_pronta_entrega: product.pronta_entrega || false,
+      no_size: !hasSizes(product),
       stock: product.stock || {},
     });
+    setIsNewCategory(false);
     setIsEditingProduct(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -204,12 +215,15 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       name: "",
       price: "",
       image: "",
+      images_text: "",
       category: "camisetas",
       collection: "",
       description: "",
       is_pronta_entrega: false,
+      no_size: false,
       stock: {},
     });
+    setIsNewCategory(false);
     setIsEditingProduct(false);
   };
 
@@ -217,9 +231,25 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
     if (!formData.name || !formData.price)
       return alert("Preencha nome e preço!");
 
+    const category = (formData.category || "").trim();
+    if (!category) return alert("Informe a categoria!");
+
     setLoading(true);
 
-    const galleryArray = formData.images_text
+    // Sem tamanho: grava só a quantidade em stock.standard["Único"] (0 se for encomenda).
+    // Com tamanho: garante que não sobra a marca "Único" de um cadastro anterior.
+    const isKitCategory = category.toLowerCase().includes("kit");
+    const noSize = formData.no_size && !isKitCategory;
+    let stock = formData.stock || {};
+    if (noSize) {
+      const qty = parseInt(stock.standard?.[NO_SIZE]) || 0;
+      stock = { standard: { [NO_SIZE]: formData.is_pronta_entrega ? qty : 0 } };
+    } else if (stock.standard && NO_SIZE in stock.standard) {
+      const { [NO_SIZE]: _removed, ...sizes } = stock.standard;
+      stock = { ...stock, standard: sizes };
+    }
+
+    const galleryArray = (formData.images_text || "")
       .split(/[,\n]/)
       .map((url) => url.trim())
       .filter((url) => url.length > 0);
@@ -229,11 +259,11 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       price: parseFloat(formData.price),
       image: formData.image,
       images: galleryArray,
-      category: formData.category,
+      category,
       collection: formData.collection,
       description: formData.description,
       pronta_entrega: formData.is_pronta_entrega,
-      stock: formData.stock,
+      stock,
     };
 
     let error;
@@ -283,12 +313,22 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
     return (
       <div className="min-h-screen bg-navy flex flex-col items-center justify-center text-white animate-fade-in">
         <Loader size={40} className="animate-spin text-primary mb-4" />
-        <p className="text-sm text-white/50 font-outfit">
+        <p className="text-sm text-white/65 font-outfit">
           Verificando credenciais...
         </p>
       </div>
     );
   }
+
+  // --- CATEGORIAS: padrão + as já usadas nos produtos ---
+  const categoryOptions = [
+    ...new Set([
+      ...DEFAULT_CATEGORIES,
+      ...getCategories(products).map((c) => c.value),
+      ...(formData.category && !isNewCategory ? [formData.category] : []),
+    ]),
+  ];
+  const isKitForm = (formData.category || "").toLowerCase().includes("kit");
 
   // --- HELPERS DE ESTOQUE ---
   const updateStock = (type, size, qty) => {
@@ -322,7 +362,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
           return (
             <div key={size} className="flex flex-col gap-1 relative group">
               <label
-                className={`text-[9px] text-center font-bold uppercase transition-colors ${hasStock ? "text-primary" : "text-white/30"}`}
+                className={`text-[9px] text-center font-bold uppercase transition-colors ${hasStock ? "text-primary" : "text-white/45"}`}
               >
                 {size}
               </label>
@@ -333,8 +373,8 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 className={`w-full h-10 rounded-xl text-center text-sm font-bold outline-none transition-all duration-200 
                   ${
                     hasStock
-                      ? "bg-primary text-white shadow-[0_0_15px_rgba(var(--color-primary),0.3)] border border-primary/50"
-                      : "bg-black/20 text-white/40 border border-white/5 focus:border-white/30 focus:bg-white/5"
+                      ? "bg-primary text-snow shadow-[0_0_15px_rgba(var(--color-primary),0.3)] border border-primary/50"
+                      : "bg-black/[0.04] text-white/55 border border-white/5 focus:border-white/30 focus:bg-white/5"
                   }`}
                 value={formData.stock?.[type]?.[size] || ""}
                 onChange={(e) => updateStock(type, size, e.target.value)}
@@ -371,7 +411,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
         // Tag Amarela/Laranja: Cliente vem buscar E tem que pagar
         return {
           label: "Retirar e Pagar",
-          color: "text-orange-400",
+          color: "text-orange-700",
           bg: "bg-orange-500/10",
           border: "border-orange-500/20",
           icon: <Wallet size={16} />,
@@ -380,7 +420,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
         // Tag Azul/Ciano: Cliente vem buscar e JÁ PAGOU (Pix/Cartão)
         return {
           label: "Pronto (Pago)",
-          color: "text-cyan-400",
+          color: "text-cyan-700",
           bg: "bg-cyan-500/10",
           border: "border-cyan-500/20",
           icon: <MapPin size={16} />,
@@ -391,17 +431,27 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
     if (s.includes("pago") || s.includes("aprovado"))
       return {
-        color: "text-green-400",
+        color: "text-green-700",
         bg: "bg-green-500/10",
         border: "border-green-500/20",
         icon: <CheckCircle size={16} />,
         label: "Pago",
       };
 
+    // Aguardando Pagamento (Pix automático: confirma sozinho, sem comprovante)
+    if (s.includes("aguardando pagamento"))
+      return {
+        color: "text-yellow-700",
+        bg: "bg-yellow-500/10",
+        border: "border-yellow-500/20",
+        icon: <Hourglass size={16} />,
+        label: "Aguardando Pix",
+      };
+
     // Aguardando Comprovante (Pix Manual)
     if (s.includes("aguardando") || s.includes("comprovante"))
       return {
-        color: "text-yellow-400",
+        color: "text-yellow-700",
         bg: "bg-yellow-500/10",
         border: "border-yellow-500/20",
         icon: <Hourglass size={16} />,
@@ -410,7 +460,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
     if (s.includes("produção"))
       return {
-        color: "text-purple-400",
+        color: "text-purple-700",
         bg: "bg-purple-500/10",
         border: "border-purple-500/20",
         icon: <Hammer size={16} />,
@@ -418,7 +468,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       };
     if (s.includes("separação"))
       return {
-        color: "text-indigo-400",
+        color: "text-indigo-700",
         bg: "bg-indigo-500/10",
         border: "border-indigo-500/20",
         icon: <Box size={16} />,
@@ -426,7 +476,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       };
     if (s.includes("concluído") || s.includes("entregue"))
       return {
-        color: "text-gray-400",
+        color: "text-gray-500",
         bg: "bg-gray-500/10",
         border: "border-gray-500/20",
         icon: <Truck size={16} />,
@@ -434,7 +484,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
       };
     if (s.includes("cancelado"))
       return {
-        color: "text-red-400",
+        color: "text-red-700",
         bg: "bg-red-500/10",
         border: "border-red-500/20",
         icon: <AlertCircle size={16} />,
@@ -443,7 +493,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
     // Fallback
     return {
-      color: "text-white/50",
+      color: "text-white/65",
       bg: "bg-white/5",
       border: "border-white/10",
       icon: <Package size={16} />,
@@ -681,7 +731,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
         onClose={() => setToast({ ...toast, show: false })}
       />
       {/* HEADER */}
-      <div className="pt-8 px-6 pb-6 bg-navy/90 backdrop-blur-xl sticky top-0 z-20 border-b border-white/5 shadow-2xl shadow-black/20">
+      <div className="pt-8 px-6 pb-6 bg-navy/90 backdrop-blur-xl sticky top-0 z-20 border-b border-white/5 shadow-sm">
         {/* Container Flex para alinhar Esquerda e Direita */}
         <div className="flex justify-between items-center mb-4">
           {/* GRUPO ESQUERDA: Botão Voltar + Textos */}
@@ -698,7 +748,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
               <h1 className=" text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60 leading-tight">
                 Painel Admin
               </h1>
-              <p className="text-xs text-white/40">Gerencie sua loja</p>
+              <p className="text-xs text-white/55">Gerencie sua loja</p>
             </div>
           </div>
 
@@ -708,7 +758,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
             <button
               onClick={() => onNavigate("dashboard")}
               title="Abrir Dashboard BI"
-              className="w-10 h-10 rounded-full bg-indigo-500/10 flex items-center justify-center hover:bg-indigo-500/20 text-indigo-400 transition-colors border border-indigo-500/10"
+              className="w-10 h-10 rounded-full bg-indigo-500/10 flex items-center justify-center hover:bg-indigo-500/20 text-indigo-700 transition-colors border border-indigo-500/10"
             >
               <LayoutDashboard size={18} />
             </button>
@@ -723,7 +773,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
             <button
               onClick={onLogout}
               title="Sair do sistema"
-              className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center hover:bg-red-500/20 text-red-400 transition-colors border border-red-500/10"
+              className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center hover:bg-red-500/20 text-red-700 transition-colors border border-red-500/10"
             >
               <LogOut size={18} />
             </button>
@@ -740,7 +790,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
               <div className="absolute right-[-10px] top-[-10px] opacity-10 text-white">
                 <Package size={60} />
               </div>
-              <p className="text-[10px] text-white/40 uppercase font-bold tracking-wider flex items-center gap-1">
+              <p className="text-[10px] text-white/55 uppercase font-bold tracking-wider flex items-center gap-1">
                 Pedidos
               </p>
               <p className="text-lg font-bold text-white mt-1">{stats.total}</p>
@@ -749,26 +799,26 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
             {/* 2. Pendentes */}
             <div className="bg-yellow-500/10 p-3 rounded-2xl border border-yellow-500/20 relative overflow-hidden">
               {/* ÍCONE DE FUNDO */}
-              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-yellow-400">
+              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-yellow-700">
                 <Hourglass size={60} />
               </div>
-              <p className="text-[10px] text-yellow-400/70 uppercase font-bold tracking-wider flex items-center gap-1">
+              <p className="text-[10px] text-yellow-700/70 uppercase font-bold tracking-wider flex items-center gap-1">
                 Pendentes
               </p>
-              <p className="text-lg font-bold text-yellow-400 mt-1">
+              <p className="text-lg font-bold text-yellow-700 mt-1">
                 {stats.pending}
               </p>
             </div>
 
             {/* 3. A Receber (NOVO CARD) */}
             <div className="bg-orange-500/10 p-3 rounded-2xl border border-orange-500/20 relative overflow-hidden">
-              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-orange-400">
+              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-orange-700">
                 <Wallet size={60} />
               </div>
-              <p className="text-[10px] text-orange-400/70 uppercase font-bold tracking-wider flex items-center gap-1">
+              <p className="text-[10px] text-orange-700/70 uppercase font-bold tracking-wider flex items-center gap-1">
                 A Receber
               </p>
-              <p className="text-sm font-bold text-orange-400 mt-1">
+              <p className="text-sm font-bold text-orange-700 mt-1">
                 R${" "}
                 {stats.toReceive.toLocaleString("pt-BR", {
                   minimumFractionDigits: 2,
@@ -778,13 +828,13 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
             {/* 4. Recebido (NOVO CARD - Substitui Faturamento) */}
             <div className="bg-green-500/10 p-3 rounded-2xl border border-green-500/20 relative overflow-hidden">
-              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-green-400">
+              <div className="absolute right-[-10px] top-[-10px] opacity-10 text-green-700">
                 <Banknote size={60} />
               </div>
-              <p className="text-[10px] text-green-400/70 uppercase font-bold tracking-wider flex items-center gap-1">
+              <p className="text-[10px] text-green-700/70 uppercase font-bold tracking-wider flex items-center gap-1">
                 Recebido
               </p>
-              <p className="text-sm font-bold text-green-400 mt-1">
+              <p className="text-sm font-bold text-green-700 mt-1">
                 R${" "}
                 {stats.received.toLocaleString("pt-BR", {
                   minimumFractionDigits: 2,
@@ -797,16 +847,16 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
       {/* ABAS (TABS) */}
       <div className="mx-6 mb-6 mt-6">
-        <div className="flex p-1 bg-black/20 rounded-xl border border-white/5 relative">
+        <div className="flex p-1 bg-black/[0.04] rounded-xl border border-white/5 relative">
           <button
             onClick={() => setActiveTab("orders")}
-            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 z-10 ${activeTab === "orders" ? "text-white" : "text-white/40 hover:text-white/70"}`}
+            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 z-10 ${activeTab === "orders" ? "text-snow" : "text-white/55 hover:text-white/70"}`}
           >
             Pedidos
           </button>
           <button
             onClick={() => setActiveTab("products")}
-            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 z-10 ${activeTab === "products" ? "text-white" : "text-white/40 hover:text-white/70"}`}
+            className={`flex-1 py-2.5 text-xs font-bold uppercase rounded-lg transition-all duration-300 z-10 ${activeTab === "products" ? "text-snow" : "text-white/55 hover:text-white/70"}`}
           >
             Produtos
           </button>
@@ -833,7 +883,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 <button
                   key={f.id}
                   onClick={() => setFilter(f.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${filter === f.id ? "bg-primary border-primary text-white shadow-lg shadow-primary/20" : "bg-transparent border-white/10 text-white/40 hover:bg-white/5"}`}
+                  className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border ${filter === f.id ? "bg-primary border-primary text-snow shadow-lg shadow-primary/20" : "bg-transparent border-white/10 text-white/40 hover:bg-white/5"}`}
                 >
                   {f.label}
                 </button>
@@ -842,14 +892,14 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
             <div className="space-y-4">
               {loading ? (
-                <div className="flex flex-col items-center justify-center py-20 text-white/30 space-y-4">
+                <div className="flex flex-col items-center justify-center py-20 text-white/45 space-y-4">
                   <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                   <p className="text-xs">Carregando...</p>
                 </div>
               ) : filteredOrders.length === 0 ? (
                 <div className="text-center py-20 bg-white/5 rounded-3xl border border-dashed border-white/10">
-                  <Package size={40} className="mx-auto mb-3 text-white/20" />
-                  <p className="text-sm text-white/40">
+                  <Package size={40} className="mx-auto mb-3 text-white/35" />
+                  <p className="text-sm text-white/55">
                     Nenhum pedido encontrado.
                   </p>
                 </div>
@@ -890,7 +940,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                                   copyToClipboard(order.display_id || order.id);
                                 }}
                               >
-                                <span className="text-[10px] font-mono bg-black/30 px-2 py-1 rounded-md text-white/50 flex items-center gap-1 hover:text-white transition-colors border border-white/5">
+                                <span className="text-[10px] font-mono bg-black/[0.04] px-2 py-1 rounded-md text-white/65 flex items-center gap-1 hover:text-white transition-colors border border-white/5">
                                   #
                                   {order.display_id ||
                                     order.id.toString().slice(0, 6)}{" "}
@@ -905,7 +955,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                             >
                               {statusConfig.label}
                             </span>
-                            <p className="text-[10px] text-white/30 mt-2">
+                            <p className="text-[10px] text-white/45 mt-2">
                               {new Date(order.created_at).toLocaleDateString(
                                 "pt-BR",
                               )}
@@ -914,32 +964,32 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                         </div>
                         <div className="flex justify-between items-end border-t border-white/5 pt-3 mt-1">
                           <div>
-                            <p className="text-[10px] text-white/40 uppercase font-bold mb-0.5">
+                            <p className="text-[10px] text-white/55 uppercase font-bold mb-0.5">
                               Total
                             </p>
                             <div className="flex items-center gap-2">
                               <span className="text-lg font-bold text-white">
                                 R$ {order.total?.toFixed(2)}
                               </span>
-                              <span className="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-white/60">
+                              <span className="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-white/70">
                                 {getPaymentLabel(order.payment_method)}
                               </span>
                             </div>
                           </div>
                           {isExpanded ? (
-                            <ChevronUp size={20} className="text-white/30" />
+                            <ChevronUp size={20} className="text-white/45" />
                           ) : (
-                            <ChevronDown size={20} className="text-white/30" />
+                            <ChevronDown size={20} className="text-white/45" />
                           )}
                         </div>
                       </div>
 
                       {isExpanded && (
-                        <div className="bg-black/20 p-5 border-t border-white/5 animate-slide-down">
+                        <div className="bg-black/[0.04] p-5 border-t border-white/5 animate-slide-down">
                           <div className="grid grid-cols-3 gap-3 mb-6">
                             <button
                               onClick={() => openStatusModal(order)}
-                              className="bg-primary hover:bg-primary-dark text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 border-b-4 border-primary-dark active:border-0 active:translate-y-1"
+                              className="bg-primary hover:bg-primary-dark text-snow text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/20 border-b-4 border-primary-dark active:border-0 active:translate-y-1"
                             >
                               <RefreshCw size={14} /> Mudar Status
                             </button>
@@ -952,7 +1002,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                             <button
                               onClick={() => handleDeleteOrder(order.id)}
                               disabled={deletingOrderId === order.id}
-                              className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-rose-600/20 border-b-4 border-rose-800 active:border-0 active:translate-y-1 disabled:opacity-60 disabled:cursor-not-allowed"
+                              className="bg-rose-600 hover:bg-rose-700 text-snow text-xs font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-rose-600/20 border-b-4 border-rose-800 active:border-0 active:translate-y-1 disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                               {deletingOrderId === order.id ? (
                                 <><Loader size={14} className="animate-spin" /> Excluindo...</>
@@ -961,7 +1011,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                               )}
                             </button>
                           </div>
-                          <p className="text-[10px] font-bold text-white/30 uppercase mb-3 flex items-center gap-2">
+                          <p className="text-[10px] font-bold text-white/45 uppercase mb-3 flex items-center gap-2">
                             <Package size={12} /> Detalhes do Pedido
                           </p>
                           <div className="space-y-3">
@@ -970,7 +1020,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                                 key={idx}
                                 className="flex gap-3 bg-white/5 p-3 rounded-xl border border-white/5"
                               >
-                                <div className="w-8 h-8 rounded-lg bg-navy flex items-center justify-center text-xs font-bold text-white/50 border border-white/5">
+                                <div className="w-8 h-8 rounded-lg bg-navy flex items-center justify-center text-xs font-bold text-white/65 border border-white/5">
                                   {item.quantity}x
                                 </div>
                                 <div className="flex-1">
@@ -979,25 +1029,25 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                                   </p>
                                   <div className="flex flex-wrap gap-2 mt-1.5">
                                     {(item.collection || item.colecao) && (
-                                      <span className="text-[9px] bg-purple-500/20 px-2 py-0.5 rounded-md text-purple-300 border border-purple-500/20 uppercase font-bold">
+                                      <span className="text-[9px] bg-purple-500/20 px-2 py-0.5 rounded-md text-purple-700 border border-purple-500/20 uppercase font-bold">
                                         {item.collection || item.colecao}
                                       </span>
                                     )}
                                     {item.is_kit || item.isKit ? (
                                       <>
-                                        <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/60 border border-white/5">
+                                        <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/70 border border-white/5">
                                           Top:{" "}
                                           {item.selectedSizes?.top ||
                                             item.size_top}
                                         </span>
-                                        <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/60 border border-white/5">
+                                        <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/70 border border-white/5">
                                           Bot:{" "}
                                           {item.selectedSizes?.bottom ||
                                             item.size_bottom}
                                         </span>
                                       </>
                                     ) : (
-                                      <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/60 border border-white/5">
+                                      <span className="text-[9px] bg-white/5 px-2 py-0.5 rounded-md text-white/70 border border-white/5">
                                         Tam:{" "}
                                         {item.selectedSizes?.standard ||
                                           item.size_standard ||
@@ -1010,7 +1060,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                             ))}
                           </div>
                           <div className="mt-4 pt-4 border-t border-white/10 text-center">
-                            <p className="text-[10px] text-white/30 font-mono">
+                            <p className="text-[10px] text-white/45 font-mono">
                               ID: {order.id}
                             </p>
                           </div>
@@ -1031,14 +1081,14 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
               onClick={
                 isEditingProduct ? resetForm : () => setIsEditingProduct(true)
               }
-              className={`w-full py-4 rounded-2xl border border-dashed border-white/20 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 hover:border-primary/50 transition-all flex items-center justify-center gap-2 ${isEditingProduct ? "border-red-500/30 text-red-400 hover:border-red-500 hover:bg-red-500/10" : ""}`}
+              className={`w-full py-4 rounded-2xl border border-dashed border-white/20 bg-white/5 text-white/70 hover:text-white hover:bg-white/10 hover:border-primary/50 transition-all flex items-center justify-center gap-2 ${isEditingProduct ? "border-red-500/30 text-red-700 hover:border-red-500 hover:bg-red-500/10" : ""}`}
             >
               {isEditingProduct ? <X size={20} /> : <Plus size={20} />}{" "}
               {isEditingProduct ? "Cancelar" : "Cadastrar Novo Produto"}
             </button>
 
             {isEditingProduct && (
-              <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-5 animate-slide-down shadow-2xl shadow-black/30">
+              <div className="glass-panel p-6 rounded-3xl border border-white/10 space-y-5 animate-slide-down shadow-lg shadow-black/5">
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary">
                     {formData.id ? <Pencil size={20} /> : <Plus size={20} />}
@@ -1047,7 +1097,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                     <h3 className="font-bold text-lg text-white">
                       {formData.id ? `Editar Produto` : "Novo Produto"}
                     </h3>
-                    <p className="text-xs text-white/40">
+                    <p className="text-xs text-white/55">
                       Preencha os detalhes abaixo
                     </p>
                   </div>
@@ -1057,10 +1107,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 <div className="relative group">
                   <Tag
                     size={16}
-                    className="absolute left-3 top-3.5 text-white/30 group-focus-within:text-primary transition-colors"
+                    className="absolute left-3 top-3.5 text-white/45 group-focus-within:text-primary transition-colors"
                   />
                   <input
-                    className="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-10 pr-3 text-white text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all"
+                    className="w-full bg-black/[0.04] border border-white/10 rounded-xl py-3 pl-10 pr-3 text-white text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all"
                     placeholder="Nome do Produto"
                     value={formData.name}
                     onChange={(e) =>
@@ -1073,10 +1123,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   <div className="relative group flex-1">
                     <DollarSign
                       size={16}
-                      className="absolute left-3 top-3.5 text-white/30 group-focus-within:text-primary transition-colors"
+                      className="absolute left-3 top-3.5 text-white/45 group-focus-within:text-primary transition-colors"
                     />
                     <input
-                      className="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-10 pr-3 text-white text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all"
+                      className="w-full bg-black/[0.04] border border-white/10 rounded-xl py-3 pl-10 pr-3 text-white text-sm outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all"
                       placeholder="Preço"
                       type="number"
                       value={formData.price}
@@ -1085,20 +1135,58 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                       }
                     />
                   </div>
-                  <select
-                    className="flex-1 bg-black/20 border border-white/10 rounded-xl p-3 text-white text-sm outline-none focus:border-primary/50"
-                    value={formData.category}
-                    onChange={(e) =>
-                      setFormData({ ...formData, category: e.target.value })
-                    }
-                  >
-                    <option value="camisetas">Peça Única</option>
-                    <option value="kits">Kits/Conjuntos</option>
-                  </select>
+                  {isNewCategory ? (
+                    <div className="relative flex-1">
+                      <input
+                        className="w-full bg-black/[0.04] border border-primary rounded-xl py-3 pl-3 pr-9 text-white text-sm outline-none"
+                        placeholder="Nova categoria (ex.: Raquetes)"
+                        value={formData.category}
+                        autoFocus
+                        onChange={(e) =>
+                          setFormData({ ...formData, category: e.target.value })
+                        }
+                      />
+                      <button
+                        type="button"
+                        title="Cancelar nova categoria"
+                        onClick={() => {
+                          setIsNewCategory(false);
+                          setFormData({ ...formData, category: "camisetas" });
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-white/65 hover:text-red-700 transition-colors"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <select
+                      className="flex-1 bg-black/[0.04] border border-white/10 rounded-xl p-3 text-white text-sm outline-none focus:border-primary/50"
+                      value={formData.category}
+                      onChange={(e) => {
+                        if (e.target.value === "__new__") {
+                          setIsNewCategory(true);
+                          setFormData({ ...formData, category: "" });
+                        } else {
+                          setFormData({ ...formData, category: e.target.value });
+                        }
+                      }}
+                    >
+                      {categoryOptions.map((value) => (
+                        <option key={value} value={value}>
+                          {value === "camisetas"
+                            ? "Peça Única"
+                            : value === "kits"
+                              ? "Kits/Conjuntos"
+                              : categoryLabel(value)}
+                        </option>
+                      ))}
+                      <option value="__new__">+ Nova categoria…</option>
+                    </select>
+                  )}
                 </div>
 
                 {/* --- SELETOR DE COLEÇÃO --- */}
-                <div className="bg-black/20 border border-white/10 rounded-xl p-4">
+                <div className="bg-black/[0.04] border border-white/10 rounded-xl p-4">
                   <CollectionSelector
                     value={formData.collection}
                     onChange={(val) =>
@@ -1110,8 +1198,8 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 <div className="relative group">
                   <div className="space-y-3">
                     <div className="flex items-center gap-2 px-1">
-                      <ImageIcon size={12} className="text-white/40" />
-                      <span className="text-[10px] text-white/40 uppercase font-bold">
+                      <ImageIcon size={12} className="text-white/55" />
+                      <span className="text-[10px] text-white/55 uppercase font-bold">
                         Imagem do Produto
                       </span>
                     </div>
@@ -1120,7 +1208,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                       <div className="flex flex-col gap-4">
                         {/* Preview e Botão de Upload */}
                         <div className="flex gap-4 items-center">
-                          <div className="group relative w-20 h-20 bg-black/40 rounded-2xl border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                          <div className="group relative w-20 h-20 bg-black/[0.06] rounded-2xl border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                             {formData.image ? (
                               <img
                                 src={formData.image}
@@ -1149,10 +1237,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                               ) : (
                                 <>
                                   <Plus size={20} className="text-primary" />
-                                  <span className="text-xs font-bold text-white/60">
+                                  <span className="text-xs font-bold text-white/70">
                                     Adicionar Fotos
                                   </span>
-                                  <span className="text-[9px] text-white/30">
+                                  <span className="text-[9px] text-white/45">
                                     (Várias permitidas)
                                   </span>
                                 </>
@@ -1172,7 +1260,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                         {/* Preview da Galeria (Miniaturas com seleção de Capa) */}
                         {formData.images_text && (
                           <div className="space-y-2">
-                            <p className="text-[10px] text-white/40 uppercase font-bold px-1">
+                            <p className="text-[10px] text-white/55 uppercase font-bold px-1">
                               Galeria (Clique na estrela para definir como capa)
                             </p>
                             <div className="flex gap-3 overflow-x-auto pb-4 no-scrollbar">
@@ -1207,8 +1295,8 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                                         }
                                         className={`absolute top-1 left-1 p-1.5 rounded-lg backdrop-blur-md transition-all ${
                                           isCapa
-                                            ? "bg-primary text-white"
-                                            : "bg-black/40 text-white/40 hover:text-white"
+                                            ? "bg-primary text-snow"
+                                            : "bg-black/[0.06] text-white/55 hover:text-white"
                                         }`}
                                         title="Definir como capa"
                                       >
@@ -1240,13 +1328,13 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                                             image: newCapa,
                                           });
                                         }}
-                                        className="absolute top-1 right-1 p-1.5 rounded-lg bg-red-500/20 text-red-400 backdrop-blur-md hover:bg-red-500 transition-all hover:text-white"
+                                        className="absolute top-1 right-1 p-1.5 rounded-lg bg-red-500/20 text-red-700 backdrop-blur-md hover:bg-red-500 transition-all hover:text-white"
                                       >
                                         <Trash2 size={12} />
                                       </button>
 
                                       {isCapa && (
-                                        <div className="absolute bottom-0 left-0 right-0 bg-primary text-[8px] font-bold text-center py-0.5 text-white uppercase">
+                                        <div className="absolute bottom-0 left-0 right-0 bg-primary text-[8px] font-bold text-center py-0.5 text-snow uppercase">
                                           Capa Atual
                                         </div>
                                       )}
@@ -1261,10 +1349,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                         <div className="relative group">
                           <ImageIcon
                             size={14}
-                            className="absolute left-3 top-3 text-white/30"
+                            className="absolute left-3 top-3 text-white/45"
                           />
                           <input
-                            className="w-full bg-black/20 border border-white/5 rounded-xl py-2 pl-9 pr-3 text-[10px] text-white/50 outline-none focus:border-primary/30"
+                            className="w-full bg-black/[0.04] border border-white/5 rounded-xl py-2 pl-9 pr-3 text-[10px] text-white/65 outline-none focus:border-primary/30"
                             placeholder="URL da Capa..."
                             value={formData.image}
                             onChange={(e) =>
@@ -1280,10 +1368,10 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                         <div className="relative group">
                           <Layers
                             size={14}
-                            className="absolute left-3 top-3 text-white/30"
+                            className="absolute left-3 top-3 text-white/45"
                           />
                           <textarea
-                            className="w-full bg-black/20 border border-white/5 rounded-xl py-2 pl-9 pr-3 text-[10px] text-white/50 outline-none focus:border-primary/30 min-h-[60px]"
+                            className="w-full bg-black/[0.04] border border-white/5 rounded-xl py-2 pl-9 pr-3 text-[10px] text-white/65 outline-none focus:border-primary/30 min-h-[60px]"
                             placeholder="URLs da Galeria (uma por linha)..."
                             value={formData.images_text}
                             onChange={(e) =>
@@ -1299,9 +1387,38 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   </div>
                 </div>
 
+                {/* Switch Sem Tamanho (equipamentos) — kits sempre têm tamanho */}
+                {!isKitForm && (
+                  <div
+                    className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-all duration-300 ${formData.no_size ? "bg-primary/10 border-primary/30" : "bg-black/[0.04] border-white/10 hover:bg-white/5"}`}
+                    onClick={() =>
+                      setFormData({ ...formData, no_size: !formData.no_size })
+                    }
+                  >
+                    <div
+                      className={`w-12 h-7 rounded-full relative transition-colors duration-300 ${formData.no_size ? "bg-primary" : "bg-white/10"}`}
+                    >
+                      <div
+                        className={`absolute top-1 w-5 h-5 rounded-full bg-snow transition-all duration-300 shadow-sm ${formData.no_size ? "left-6" : "left-1"}`}
+                      />
+                    </div>
+                    <div>
+                      <p
+                        className={`text-sm font-bold transition-colors ${formData.no_size ? "text-primary-light" : "text-white"}`}
+                      >
+                        Produto sem tamanho
+                      </p>
+                      <p className="text-[10px] text-white/65">
+                        Para equipamentos e acessórios: o cliente não escolhe
+                        tamanho.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
                 {/* Switch Pronta Entrega Melhorado */}
                 <div
-                  className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-all duration-300 group ${formData.is_pronta_entrega ? "bg-green-500/10 border-green-500/30" : "bg-black/20 border-white/10 hover:bg-white/5"}`}
+                  className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-all duration-300 group ${formData.is_pronta_entrega ? "bg-green-500/10 border-green-500/30" : "bg-black/[0.04] border-white/10 hover:bg-white/5"}`}
                   onClick={() =>
                     setFormData({
                       ...formData,
@@ -1313,16 +1430,16 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                     className={`w-12 h-7 rounded-full relative transition-colors duration-300 ${formData.is_pronta_entrega ? "bg-green-500" : "bg-white/10"}`}
                   >
                     <div
-                      className={`absolute top-1 w-5 h-5 rounded-full bg-white transition-all duration-300 shadow-sm ${formData.is_pronta_entrega ? "left-6" : "left-1"}`}
+                      className={`absolute top-1 w-5 h-5 rounded-full bg-snow transition-all duration-300 shadow-sm ${formData.is_pronta_entrega ? "left-6" : "left-1"}`}
                     />
                   </div>
                   <div>
                     <p
-                      className={`text-sm font-bold transition-colors ${formData.is_pronta_entrega ? "text-green-400" : "text-white"}`}
+                      className={`text-sm font-bold transition-colors ${formData.is_pronta_entrega ? "text-green-700" : "text-white"}`}
                     >
                       Pronta Entrega
                     </p>
-                    <p className="text-[10px] text-white/50">
+                    <p className="text-[10px] text-white/65">
                       Gerenciar estoque disponível.
                     </p>
                   </div>
@@ -1331,7 +1448,30 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 {/* --- GESTÃO DE ESTOQUE --- */}
                 {formData.is_pronta_entrega && (
                   <div className="animate-slide-down border-t border-white/5 pt-2">
-                    {formData.category === "kits" ? (
+                    {!isKitForm && formData.no_size ? (
+                      <div className="bg-white/5 p-4 rounded-2xl border border-white/5 mt-3 animate-fade-in">
+                        <label className="block text-xs font-bold text-white/70 uppercase tracking-wide mb-3">
+                          Quantidade em estoque
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          className="w-32 bg-black/[0.04] border border-white/10 rounded-xl p-3 text-white text-sm outline-none focus:border-primary/50"
+                          value={formData.stock?.standard?.[NO_SIZE] || ""}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              stock: {
+                                standard: {
+                                  [NO_SIZE]: parseInt(e.target.value) || 0,
+                                },
+                              },
+                            })
+                          }
+                        />
+                      </div>
+                    ) : isKitForm ? (
                       <>
                         <StockInputGrid
                           title="Estoque: Parte de Cima (Top)"
@@ -1354,7 +1494,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                 <button
                   onClick={handleSaveProduct}
                   disabled={loading}
-                  className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 mt-4 shadow-lg shadow-primary/20 border-b-4 border-primary-dark active:border-0 active:translate-y-1 transition-all"
+                  className="w-full bg-primary hover:bg-primary-dark text-snow font-bold py-4 rounded-xl flex items-center justify-center gap-2 mt-4 shadow-lg shadow-primary/20 border-b-4 border-primary-dark active:border-0 active:translate-y-1 transition-all"
                 >
                   {loading ? (
                     <RefreshCw className="animate-spin" />
@@ -1368,7 +1508,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
 
             <div className="space-y-3">
               {products.length === 0 && (
-                <p className="text-center text-white/30 text-xs py-10">
+                <p className="text-center text-white/45 text-xs py-10">
                   Nenhum produto cadastrado.
                 </p>
               )}
@@ -1398,7 +1538,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         />
                       ) : (
-                        <ShoppingBag size={24} className="text-white/30" />
+                        <ShoppingBag size={24} className="text-white/45" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0 self-start py-1">
@@ -1415,13 +1555,13 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                             stockSummary.map((s, i) => (
                               <span
                                 key={i}
-                                className="text-[9px] bg-white/10 border border-white/10 px-2 py-0.5 rounded text-white/60 font-mono"
+                                className="text-[9px] bg-white/10 border border-white/10 px-2 py-0.5 rounded text-white/70 font-mono"
                               >
                                 {s}
                               </span>
                             ))
                           ) : (
-                            <span className="text-[9px] text-red-400">
+                            <span className="text-[9px] text-red-700">
                               Sem estoque
                             </span>
                           )}
@@ -1431,13 +1571,13 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                     <div className="flex flex-col gap-2">
                       <button
                         onClick={() => handleEditClick(product)}
-                        className="w-9 h-9 flex items-center justify-center bg-blue-500/10 rounded-xl text-blue-400 hover:bg-blue-500/20 hover:scale-105 transition-all border border-blue-500/20"
+                        className="w-9 h-9 flex items-center justify-center bg-blue-500/10 rounded-xl text-blue-700 hover:bg-blue-500/20 hover:scale-105 transition-all border border-blue-500/20"
                       >
                         <Pencil size={16} />
                       </button>
                       <button
                         onClick={() => handleDeleteProduct(product.id)}
-                        className="w-9 h-9 flex items-center justify-center bg-red-500/10 rounded-xl text-red-400 hover:bg-red-500/20 hover:scale-105 transition-all border border-red-500/20"
+                        className="w-9 h-9 flex items-center justify-center bg-red-500/10 rounded-xl text-red-700 hover:bg-red-500/20 hover:scale-105 transition-all border border-red-500/20"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -1456,7 +1596,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
             className="absolute inset-0"
             onClick={() => setStatusModalOpen(false)}
           />
-          <div className="bg-[#1e293b] w-full max-w-md rounded-3xl border border-white/10 overflow-hidden relative z-10 animate-slide-up shadow-2xl">
+          <div className="bg-navy-light w-full max-w-md rounded-3xl border border-white/10 overflow-hidden relative z-10 animate-slide-up shadow-2xl">
             <div className="p-5 border-b border-white/5 flex justify-between items-center bg-white/5">
               <h3 className="font-bold text-white">Atualizar Status</h3>
               <button
@@ -1472,7 +1612,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Aguardando Comprovante",
                   label: "Aguardando Comprovante",
                   icon: <Hourglass size={18} />,
-                  color: "text-yellow-400",
+                  color: "text-yellow-700",
                   bg: "bg-yellow-500/10",
                   border: "border-yellow-500/20",
                 },
@@ -1480,7 +1620,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Em Produção",
                   label: "Em Produção",
                   icon: <Hammer size={18} />,
-                  color: "text-purple-400",
+                  color: "text-purple-700",
                   bg: "bg-purple-500/10",
                   border: "border-purple-500/20",
                 },
@@ -1488,7 +1628,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Em Separação",
                   label: "Em Separação",
                   icon: <Box size={18} />,
-                  color: "text-orange-400",
+                  color: "text-orange-700",
                   bg: "bg-orange-500/10",
                   border: "border-orange-500/20",
                 },
@@ -1496,7 +1636,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Retirada Pendente",
                   label: "Pronto p/ Retirada",
                   icon: <MapPin size={18} />,
-                  color: "text-cyan-400",
+                  color: "text-cyan-700",
                   bg: "bg-cyan-500/10",
                   border: "border-cyan-500/20",
                 },
@@ -1504,7 +1644,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Concluído",
                   label: "Concluído / Entregue",
                   icon: <CheckCircle size={18} />,
-                  color: "text-green-400",
+                  color: "text-green-700",
                   bg: "bg-green-500/10",
                   border: "border-green-500/20",
                 },
@@ -1512,7 +1652,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   val: "Cancelado",
                   label: "Cancelar Pedido",
                   icon: <AlertCircle size={18} />,
-                  color: "text-red-400",
+                  color: "text-red-700",
                   bg: "bg-red-500/10",
                   border: "border-red-500/20",
                 },
@@ -1529,7 +1669,7 @@ const AdminScreen = ({ onNavigate, onLogout }) => {
                   </div>
                   <div>
                     <p className={`font-bold ${opt.color}`}>{opt.label}</p>
-                    <p className="text-[10px] text-white/40">
+                    <p className="text-[10px] text-white/55">
                       Mudar status para {opt.label}
                     </p>
                   </div>

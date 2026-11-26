@@ -54,7 +54,7 @@ const Catalogo = () => {
           placeholder="Buscar produto..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl bg-white/10 border border-white/20 py-2 px-4 text-sm placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          className="w-full rounded-xl bg-white/10 border border-white/20 py-2 px-4 text-sm placeholder-white/65 focus:outline-none focus:ring-2 focus:ring-cyan-500"
         />
       </div>
 
@@ -97,7 +97,7 @@ const Catalogo = () => {
             <ProductCard key={produto.id} produto={produto} />
           ))
         ) : (
-          <GlassCard className="text-center text-sm text-white/60">Nenhum produto encontrado.</GlassCard>
+          <GlassCard className="text-center text-sm text-white/70">Nenhum produto encontrado.</GlassCard>
         )}
       </div>
     </div>

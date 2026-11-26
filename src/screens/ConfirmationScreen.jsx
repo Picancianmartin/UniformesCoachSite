@@ -16,23 +16,23 @@ const ConfirmationScreen = ({ onNavigate }) => {
       </div>
 
       <h1 className="text-3xl font-bold text-white mb-2">Pedido Realizado!</h1>
-      <p className="text-white/60 mb-8 max-w-xs mx-auto">
+      <p className="text-white/70 mb-8 max-w-xs mx-auto">
         Recebemos sua encomenda. Você pode acompanhar o status na sua conta.
       </p>
 
       <div className="glass-panel p-6 rounded-2xl w-full max-w-sm mb-8 text-left">
-        <p className="text-xs text-white/40 uppercase tracking-widest font-bold mb-2">Próximos Passos</p>
+        <p className="text-xs text-white/55 uppercase tracking-widest font-bold mb-2">Próximos Passos</p>
         <div className="space-y-4">
            <div className="flex gap-3">
              <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">1</div>
              <p className="text-sm text-white/80">Aguarde a produção do lote.</p>
            </div>
            <div className="flex gap-3">
-             <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/50 text-xs font-bold">2</div>
+             <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/65 text-xs font-bold">2</div>
              <p className="text-sm text-white/80">Vamos avisar no WhatsApp quando estiver pronto.</p>
            </div>
            <div className="flex gap-3">
-             <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/50 text-xs font-bold">3</div>
+             <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center text-white/65 text-xs font-bold">3</div>
              <p className="text-sm text-white/80">Retire na academia.</p>
            </div>
         </div>
@@ -41,7 +41,7 @@ const ConfirmationScreen = ({ onNavigate }) => {
       <button onClick={() => onNavigate('account')} className="btn-primary mb-3">
         Ver Meus Pedidos
       </button>
-      <button onClick={() => onNavigate('home')} className="text-white/50 text-sm font-medium hover:text-white transition-colors">
+      <button onClick={() => onNavigate('home')} className="text-white/65 text-sm font-medium hover:text-white transition-colors">
         Voltar ao Início
       </button>
 

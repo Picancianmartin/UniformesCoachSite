@@ -15,25 +15,25 @@ const Toast = ({ show, message, type = "success", onClose }) => {
 
   const styles = {
     success: {
-      icon: <CheckCircle2 size={22} className="text-emerald-400" />,
+      icon: <CheckCircle2 size={22} className="text-emerald-700" />,
       borderColors: "border-emerald-500/20 ring-1 ring-emerald-500/30",
       progressBg: "bg-emerald-500",
       shadow: "shadow-lg shadow-emerald-900/20",
     },
     error: {
-      icon: <XCircle size={22} className="text-red-400" />,
+      icon: <XCircle size={22} className="text-red-700" />,
       borderColors: "border-red-500/20 ring-1 ring-red-500/30",
       progressBg: "bg-red-500",
       shadow: "shadow-lg shadow-red-900/20",
     },
     warning: {
-      icon: <AlertTriangle size={22} className="text-amber-400" />,
+      icon: <AlertTriangle size={22} className="text-amber-700" />,
       borderColors: "border-amber-500/20 ring-1 ring-amber-500/30",
       progressBg: "bg-amber-500",
       shadow: "shadow-lg shadow-amber-900/20",
     },
     info: {
-      icon: <Info size={22} className="text-blue-400" />,
+      icon: <Info size={22} className="text-blue-700" />,
       borderColors: "border-blue-500/20 ring-1 ring-blue-500/30",
       progressBg: "bg-blue-400",
       shadow: "shadow-lg shadow-blue-900/20",
@@ -79,7 +79,7 @@ const Toast = ({ show, message, type = "success", onClose }) => {
         {onClose && (
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 p-1.5 text-white/40 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+            className="absolute top-3 right-3 p-1.5 text-white/55 hover:text-white hover:bg-white/10 rounded-full transition-colors"
           >
             <X size={16} />
           </button>
@@ -87,7 +87,7 @@ const Toast = ({ show, message, type = "success", onClose }) => {
 
         {/* Barra de Progresso */}
         {show && (
-          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/20">
+          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/[0.04]">
             <div
               className={`h-full ${currentStyle.progressBg} animate-shrink-width origin-left`}
             />

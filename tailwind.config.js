@@ -7,32 +7,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Paleta baseada na Identidade Visual (Azul Profundo + Laranja)
+        // Tema claro e neutro. Os nomes antigos foram mantidos:
+        // "navy" = fundos claros, "white" = cor do texto, "snow" = branco de verdade.
         navy: {
-          DEFAULT: '#000D23', // Fundo Principal (Dark)
-          light: '#04308C',   // Cards / Secundária
+          DEFAULT: '#FAFAF8', // Fundo da página
+          light: '#FFFFFF',   // Cards e campos
         },
         primary: {
-          DEFAULT: '#007BBA', // Azul Vibrante (Ação)
-          dark: '#005a8d',    // Hover
-          light: '#4DB5F0',   // Detalhes
+          DEFAULT: '#1F2933', // Grafite (botões e destaques)
+          dark: '#111820',
+          light: '#3E4C59',
         },
-        // Adicionei 'secondary' mapeando para navy-light para corrigir seu erro
         secondary: {
-            DEFAULT: '#04308C', 
+            DEFAULT: '#EDECE8',
         },
         accent: {
-          DEFAULT: '#F97316', // Laranja (Destaque/Alertas)
+          DEFAULT: '#8A6D4B', // Areia (destaques discretos)
         },
-        white: '#FFFFFF',
+        white: '#1C1B1A',
+        snow: '#FFFFFF',
+        brand: {
+          blue: '#007BBA',   // cores da marca, usadas em ícones e no título do banner
+          orange: '#F97316',
+        },
       },
       fontFamily: {
         outfit: ['Outfit', 'sans-serif'],
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-        'neon': '0 0 15px rgba(0, 123, 186, 0.3)', // Brilho azul suave
-        'neon-accent': '0 0 15px rgba(249, 115, 22, 0.3)', // Brilho laranja
+        'glass': '0 8px 32px 0 rgba(28, 27, 26, 0.10)',
+        'neon': '0 4px 14px rgba(28, 27, 26, 0.10)', // Brilho azul suave
+        'neon-accent': '0 4px 14px rgba(28, 27, 26, 0.10)', // Brilho laranja
       },
       animation: {
         'fade-in': 'fadeIn 0.6s ease-out forwards',

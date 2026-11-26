@@ -59,7 +59,7 @@ const CollectionSelector = ({ value, onChange }) => {
                 setIsCreatingNew(false);
                 onChange(""); // Limpa ou reseta se quiser
               }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-white/50 hover:text-red-400 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-white/65 hover:text-red-700 transition-colors"
               title="Cancelar nova coleção"
             >
               <X size={20} />
@@ -101,7 +101,7 @@ const CollectionSelector = ({ value, onChange }) => {
               setIsCreatingNew(true);
               onChange(""); // Limpa o valor atual para digitar o novo
             }}
-            className="w-12 h-12 bg-primary hover:bg-primary-dark text-white rounded-xl flex items-center justify-center transition-all shadow-lg shadow-primary/20"
+            className="w-12 h-12 bg-primary hover:bg-primary-dark text-snow rounded-xl flex items-center justify-center transition-all shadow-lg shadow-primary/20"
             title="Criar nova coleção"
           >
             <Plus size={24} />

@@ -34,7 +34,7 @@ const SizeGuideModal = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0f172a] border border-white/10 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+      <div className="bg-navy-light border border-white/10 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         
         {/* Header */}
         <div className="p-5 border-b border-white/5 flex justify-between items-center bg-white/5">
@@ -50,16 +50,16 @@ const SizeGuideModal = ({ isOpen, onClose }) => {
         </div>
 
         {/* Abas */}
-        <div className="flex p-2 gap-2 bg-black/20">
+        <div className="flex p-2 gap-2 bg-black/[0.04]">
            <button 
              onClick={() => setActiveTab("masculino")}
-             className={`flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === "masculino" ? "bg-primary text-white shadow-lg" : "text-white/40 hover:bg-white/5"}`}
+             className={`flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === "masculino" ? "bg-primary text-snow shadow-lg" : "text-white/40 hover:bg-white/5"}`}
            >
              Masculina
            </button>
            <button 
              onClick={() => setActiveTab("feminino")}
-             className={`flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === "feminino" ? "bg-primary text-white shadow-lg" : "text-white/40 hover:bg-white/5"}`}
+             className={`flex-1 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === "feminino" ? "bg-primary text-snow shadow-lg" : "text-white/40 hover:bg-white/5"}`}
            >
              Baby Look Fem.
            </button>
@@ -69,7 +69,7 @@ const SizeGuideModal = ({ isOpen, onClose }) => {
         <div className="overflow-y-auto p-4 flex-1">
           <div className="border border-white/10 rounded-xl overflow-hidden">
             <table className="w-full text-sm text-left">
-              <thead className="bg-white/5 text-white/60 font-bold uppercase text-[10px]">
+              <thead className="bg-white/5 text-white/70 font-bold uppercase text-[10px]">
                 <tr>
                   <th className="px-3 py-3 text-center">Tam.</th>
                   <th className="px-3 py-3 text-center">Comp.</th>
@@ -89,7 +89,7 @@ const SizeGuideModal = ({ isOpen, onClose }) => {
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] text-white/40 mt-4 text-center">
+          <p className="text-[10px] text-white/55 mt-4 text-center">
             * Medidas em centímetros (cm). Pode haver pequena variação.
           </p>
         </div>

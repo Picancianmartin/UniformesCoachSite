@@ -1,5 +1,6 @@
 import React, { useState, useRef, useMemo } from "react";
-import { Plus, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+import { formatPrice } from "../../lib/products";
 
 const ProductCard = ({ product, onClick }) => {
   // Recebendo 'product' e 'onClick'
@@ -49,8 +50,7 @@ const ProductCard = ({ product, onClick }) => {
         mainImage,
         ...gallery.filter((img) => img !== mainImage),
       ];
-      // Se tiver só 1 foto, repete ela para manter o visual bonito (opcional)
-      return combined.length === 1 ? Array(3).fill(combined[0]) : combined;
+      return combined;
     }
     return gallery;
   }, [product.image, product.img, product.images]);
@@ -72,7 +72,7 @@ const ProductCard = ({ product, onClick }) => {
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar w-full h-full"
+          className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
         >
           {images.length > 0 ? (
             images.map((img, index) => (
@@ -83,7 +83,8 @@ const ProductCard = ({ product, onClick }) => {
               >
                 <img
                   src={img}
-                  alt={`${name} ${index}`}
+                  alt={index === 0 ? name : ""}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                   onError={(e) => (e.target.style.display = "none")}
                 />
@@ -93,7 +94,7 @@ const ProductCard = ({ product, onClick }) => {
           ) : (
             <div
               onClick={() => onClick && onClick(product)}
-              className="w-full h-full flex items-center justify-center text-white/20 cursor-pointer"
+              className="w-full h-full flex items-center justify-center text-white/35 cursor-pointer"
             >
               <ShoppingBag size={32} />
             </div>
@@ -108,7 +109,7 @@ const ProductCard = ({ product, onClick }) => {
                 key={i}
                 className={`
                   h-1.5 rounded-full transition-all duration-300 shadow-sm
-                  ${i === activeImage ? "w-4 bg-white" : "w-1.5 bg-white/30"}
+                  ${i === activeImage ? "w-4 bg-snow" : "w-1.5 bg-white/30"}
                 `}
               />
             ))}
@@ -116,10 +117,10 @@ const ProductCard = ({ product, onClick }) => {
         )}
 
         {/* --- BADGES / TAGS CORRIGIDAS --- */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1.5 z-20 items-start pointer-events-none">
+        <div className="absolute top-2 right-2 flex flex-col gap-1.5 z-20 items-end pointer-events-none">
           {/* TAG DE STATUS (Sempre mostra uma) */}
           {isProntaEntrega ? (
-            <span className="text-[10px] font-bold uppercase bg-emerald-500 text-white px-2.5 py-1.5 rounded shadow-md border border-white/10 flex items-center gap-1.5">
+            <span className="text-[10px] font-bold uppercase bg-emerald-500 text-snow px-2.5 py-1.5 rounded shadow-md border border-white/10 flex items-center gap-1.5">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               Pronta Entrega
             </span>
@@ -131,7 +132,7 @@ const ProductCard = ({ product, onClick }) => {
 
           {/* TAG DE TIPO (Kit ou Peça) */}
           {isKit && (
-            <span className="top-2 right-0 text-[6px] font-bold uppercase bg-black/70 backdrop-blur-md text-white px-2 py-1 rounded border border-white/10 shadow-sm">
+            <span className="top-2 right-0 text-[6px] font-bold uppercase bg-black/70 backdrop-blur-md text-snow px-2 py-1 rounded border border-white/10 shadow-sm">
               Kit / Conjunto
             </span>
           )}
@@ -144,37 +145,33 @@ const ProductCard = ({ product, onClick }) => {
         </div>
       </div>
 
-      {/* --- INFO DO PRODUTO --- */}
-      <div className="p-4 flex flex-col flex-1 relative bg-navy-light">
+      {/* --- INFO DO PRODUTO: nome, preço e botão Comprar --- */}
+      <div className="p-3 lg:p-4 flex flex-col flex-1 text-center bg-navy-light">
         <div
           onClick={() => onClick && onClick(product)}
           className="cursor-pointer flex-1"
         >
-          <div className="flex justify-between items-start mb-1">
-            <h3 className="text-sm lg:text-base font-bold text-white leading-tight line-clamp-2">
-              {name}
-            </h3>
-          </div>
-
-          <p className="text-xs lg:text-sm text-white/50 mb-3 line-clamp-1">
-            Coleção: <span className="text-white/70">{collection}</span>
+          <h3 className="text-xs lg:text-sm font-bold uppercase tracking-wide text-white leading-tight line-clamp-2 min-h-[2.5em]">
+            {name}
+          </h3>
+          <p className="text-[11px] lg:text-xs text-white/65 mt-1 line-clamp-1">
+            {collection}
           </p>
         </div>
 
-        <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
-          <div className="flex flex-col">
-            <span className="text-base lg:text-lg font-bold text-primary">
-              R$ {Number(price).toFixed(0)}
-            </span>
-          </div>
-
-          <button
-            onClick={() => onClick && onClick(product)}
-            className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/20 hover:brightness-110 active:scale-95 transition-all"
-          >
-            <Plus size={18} />
-          </button>
+        <div className="mt-3 pt-3 border-t border-white/10">
+          <p className="text-base lg:text-lg font-bold text-primary-light">
+            {formatPrice(price)}{" "}
+            <span className="text-xs font-medium text-white/65">no Pix</span>
+          </p>
         </div>
+
+        <button
+          onClick={() => onClick && onClick(product)}
+          className="mt-3 w-full h-10 rounded-xl bg-primary text-snow text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:brightness-110 active:scale-[0.98] transition-all"
+        >
+          <ShoppingBag size={14} /> Comprar
+        </button>
       </div>
     </div>
   );

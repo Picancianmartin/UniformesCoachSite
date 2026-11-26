@@ -10,7 +10,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import Header from "../components/Header";
-import logoAzul from "../assets/logodavidD.png"; // Imagem do "N" azul para o logo central
 
 const CartScreen = ({
   onNavigate,
@@ -45,8 +44,6 @@ const CartScreen = ({
     <div className="min-h-screen bg-navy font-outfit text-white relative flex flex-col">
       <Header
         title="Minha Sacola"
-        logoSrc={logoAzul} // Usa a imagem do "N" azul
-        logoSize="h-12 w-auto ml-1.5" // Tamanho maior para o logo no centro
         showBack={true}
         onBack={() => onNavigate("catalog")}
         showAccount
@@ -56,19 +53,19 @@ const CartScreen = ({
       />
 
       {/* Container com Scroll */}
-      <div className="flex-1 pt-24 px-5 pb-48 lg:pb-32 lg:px-8 lg:max-w-5xl lg:mx-auto lg:w-full overflow-y-auto animate-fade-in no-scrollbar">
+      <div className="flex-1 pt-28 lg:pt-52 px-5 pb-48 lg:pb-32 lg:px-8 lg:max-w-5xl lg:mx-auto lg:w-full overflow-y-auto animate-fade-in no-scrollbar">
         {cartItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center mt-20 opacity-60 text-center">
             <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center mb-6 border border-white/5 shadow-inner">
-              <ShoppingBag size={40} className="text-white/40" />
+              <ShoppingBag size={40} className="text-white/55" />
             </div>
             <h2 className="text-xl font-bold mb-2">Sua sacola está vazia</h2>
-            <p className="text-sm text-white/50 max-w-[200px] mx-auto">
+            <p className="text-sm text-white/65 max-w-[200px] mx-auto">
               Adicione itens do catálogo para prosseguir com o pedido.
             </p>
             <button
               onClick={() => onNavigate("catalog")}
-              className="mt-8 px-8 py-3 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-primary/20"
+              className="mt-8 px-8 py-3 bg-primary hover:bg-primary-dark text-snow rounded-xl font-bold text-sm transition-all shadow-lg shadow-primary/20"
             >
               Ir para o Catálogo
             </button>
@@ -121,7 +118,7 @@ const CartScreen = ({
                       onError={(e) => (e.target.style.display = "none")}
                     />
                     {item.isKit && (
-                      <div className="absolute bottom-0 left-0 w-full bg-black/60 backdrop-blur-sm text-[8px] font-bold text-center text-white uppercase py-1">
+                      <div className="absolute bottom-0 left-0 w-full bg-black/60 backdrop-blur-sm text-[8px] font-bold text-center text-snow uppercase py-1">
                         KIT
                       </div>
                     )}
@@ -135,7 +132,7 @@ const CartScreen = ({
                       </h3>
                       <button
                         onClick={() => onRemoveItem(item.cartId)}
-                        className="absolute top-3 right-3 text-white/20 hover:text-red-500 p-2 -mr-2 -mt-2"
+                        className="absolute top-3 right-3 text-white/35 hover:text-red-500 p-2 -mr-2 -mt-2"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -144,13 +141,13 @@ const CartScreen = ({
                     <div className="flex flex-wrap gap-1.5 mb-3">
                       {item.isKit ? (
                         <>
-                          <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-white/60">
+                          <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-white/70">
                             Top:{" "}
                             <b className="text-white">
                               {item.selectedSizes.top}
                             </b>
                           </span>
-                          <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-white/60">
+                          <span className="text-[10px] bg-white/5 border border-white/5 px-1.5 py-0.5 rounded text-white/70">
                             Bot:{" "}
                             <b className="text-white">
                               {item.selectedSizes.bottom}
@@ -158,7 +155,7 @@ const CartScreen = ({
                           </span>
                         </>
                       ) : (
-                        <span className="text-[10px] bg-white/5 border border-white/5 px-2 py-0.5 rounded text-white/60">
+                        <span className="text-[10px] bg-white/5 border border-white/5 px-2 py-0.5 rounded text-white/70">
                           Tam:{" "}
                           <b className="text-white">
                             {item.selectedSizes.standard}
@@ -185,7 +182,7 @@ const CartScreen = ({
                               }
                             }}
                             className={`w-8 h-full flex items-center justify-center transition-colors rounded-l-lg
-                              ${item.quantity === 1 ? "text-red-400 hover:text-red-500" : "text-white/60 hover:text-white"}
+                              ${item.quantity === 1 ? "text-red-700 hover:text-red-500" : "text-white/70 hover:text-white"}
                             `}
                           >
                             {item.quantity === 1 ? (
@@ -208,7 +205,7 @@ const CartScreen = ({
                             className={`w-8 h-full flex items-center justify-center transition-colors rounded-r-lg ${
                               isMaxStock
                                 ? "text-white/10 cursor-not-allowed bg-white/5"
-                                : "text-white/60 hover:text-primary active:bg-white/5"
+                                : "text-white/70 hover:text-primary active:bg-white/5"
                             }`}
                           >
                             <Plus size={12} />
@@ -217,7 +214,7 @@ const CartScreen = ({
 
                         {/* 3. EDIÇÃO: MENSAGEM DE AVISO */}
                         {isMaxStock && (
-                          <span className="text-[9px] text-red-400 mt-1 font-bold flex items-center gap-1">
+                          <span className="text-[9px] text-red-700 mt-1 font-bold flex items-center gap-1">
                             <AlertCircle size={8} /> Max: {availableStock}
                           </span>
                         )}
@@ -233,23 +230,23 @@ const CartScreen = ({
 
       {/* 3. BARRA DE TOTAL FIXA */}
       {cartItems.length > 0 && (
-        <div className="fixed bottom-0 left-0 w-full p-6 bg-navy/95 backdrop-blur-xl border-t border-white/10 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] lg:pl-24">
+        <div className="fixed bottom-0 left-0 w-full p-6 bg-navy/95 backdrop-blur-xl border-t border-white/10 z-50 shadow-[0_-4px_20px_rgba(28,27,26,0.06)]">
           <div className="max-w-[428px] lg:max-w-5xl mx-auto">
             <div className="flex justify-between items-end mb-4 px-1">
               <div>
-                <p className="text-xs text-white/50 mb-0.5">Total a pagar</p>
+                <p className="text-xs text-white/65 mb-0.5">Total a pagar</p>
                 <p className="text-2xl font-bold text-white">
                   {formatMoney(total)}
                 </p>
               </div>
-              <span className="text-[10px] bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-1 rounded font-bold uppercase flex items-center gap-1">
+              <span className="text-[10px] bg-green-500/10 text-green-700 border border-green-500/20 px-2 py-1 rounded font-bold uppercase flex items-center gap-1">
                 <Package size={10} /> Retirada Grátis
               </span>
             </div>
 
             <button
               onClick={handleCheckout}
-              className="w-full h-14 bg-primary hover:bg-primary-dark text-white rounded-xl font-bold text-base flex items-center justify-center gap-3 shadow-lg shadow-primary/25 active:scale-95 transition-all"
+              className="w-full h-14 bg-primary hover:bg-primary-dark text-snow rounded-xl font-bold text-base flex items-center justify-center gap-3 shadow-lg shadow-primary/25 active:scale-95 transition-all"
             >
               Finalizar Compra <ArrowRight size={20} />
             </button>

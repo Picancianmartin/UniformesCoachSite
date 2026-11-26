@@ -66,7 +66,7 @@ const ResetPasswordScreen = ({ onNavigate }) => {
             <Lock size={32} />
           </div>
           <h2 className="text-2xl font-bold">Redefinir Senha</h2>
-          <p className="text-sm text-white/50 mt-2">
+          <p className="text-sm text-white/65 mt-2">
             Crie uma nova senha segura para sua conta.
           </p>
         </div>
@@ -74,19 +74,19 @@ const ResetPasswordScreen = ({ onNavigate }) => {
         <div className="space-y-4">
           {/* Nova Senha */}
           <div className="space-y-1">
-            <label className="text-xs font-bold uppercase ml-1 text-white/40">Nova Senha</label>
+            <label className="text-xs font-bold uppercase ml-1 text-white/55">Nova Senha</label>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
-                className="w-full h-14 bg-black/20 rounded-xl pl-12 pr-12 border border-white/10 text-white placeholder-white/30 focus:border-primary/50 outline-none transition-all"
+                className="w-full h-14 bg-black/[0.04] rounded-xl pl-12 pr-12 border border-white/10 text-white placeholder-white/45 focus:border-primary/50 outline-none transition-all"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
               />
-              <Lock className="absolute left-4 top-4 text-white/30" size={20} />
+              <Lock className="absolute left-4 top-4 text-white/45" size={20} />
               <button 
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-4 text-white/30 hover:text-white"
+                className="absolute right-4 top-4 text-white/45 hover:text-white"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
@@ -95,30 +95,30 @@ const ResetPasswordScreen = ({ onNavigate }) => {
 
           {/* Confirmar Senha */}
           <div className="space-y-1">
-            <label className="text-xs font-bold uppercase ml-1 text-white/40">Confirmar Senha</label>
+            <label className="text-xs font-bold uppercase ml-1 text-white/55">Confirmar Senha</label>
             <div className="relative">
               <input
                 type="password"
-                className="w-full h-14 bg-black/20 rounded-xl pl-12 pr-4 border border-white/10 text-white placeholder-white/30 focus:border-primary/50 outline-none transition-all"
+                className="w-full h-14 bg-black/[0.04] rounded-xl pl-12 pr-4 border border-white/10 text-white placeholder-white/45 focus:border-primary/50 outline-none transition-all"
                 placeholder="••••••••"
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
               />
-              <Lock className="absolute left-4 top-4 text-white/30" size={20} />
+              <Lock className="absolute left-4 top-4 text-white/45" size={20} />
             </div>
           </div>
 
           <button
             onClick={handleReset}
             disabled={loading}
-            className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
+            className="w-full bg-primary hover:bg-primary-dark text-snow font-bold py-4 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
           >
             {loading ? <Loader className="animate-spin" /> : "Salvar Nova Senha"}
           </button>
           
           <button 
             onClick={() => onNavigate("signup")}
-            className="w-full text-center text-xs text-white/40 hover:text-white mt-4 transition-colors"
+            className="w-full text-center text-xs text-white/55 hover:text-white mt-4 transition-colors"
           >
             Cancelar e voltar ao login
           </button>

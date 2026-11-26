@@ -50,8 +50,8 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
     w-full h-14 bg-navy-light/50 rounded-xl pl-12 pr-4 transition-all outline-none border
     ${
       hasError
-        ? "border-red-500 text-red-100 placeholder-red-300/50 animate-shake" // Estilo de ERRO
-        : `border-white/10 text-white placeholder-white/30 focus:bg-white/5 ${isRedTheme ? "focus:border-red-400/50" : "focus:border-primary/50"}` // Estilo NORMAL
+        ? "border-red-500 text-red-700 placeholder-red-300/50 animate-shake" // Estilo de ERRO
+        : `border-white/10 text-white placeholder-white/45 focus:bg-white/5 ${isRedTheme ? "focus:border-red-400/50" : "focus:border-primary/50"}` // Estilo NORMAL
     }
   `;
 
@@ -60,7 +60,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
     ${
       hasError
         ? "text-red-500"
-        : `text-white/30 group-focus-within:${isRedTheme ? "text-red-400" : "text-primary"}`
+        : `text-white/45 group-focus-within:${isRedTheme ? "text-red-700" : "text-primary"}`
     }
   `;
 
@@ -240,13 +240,13 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
 
       <div className="glass-panel p-6 rounded-3xl space-y-6 border border-white/10 shadow-2xl">
         {/* TABS */}
-        <div className="bg-black/20 p-1 rounded-xl flex relative mb-6">
+        <div className="bg-black/[0.04] p-1 rounded-xl flex relative mb-6">
           <button
             onClick={() => {
               setActiveTab("client");
               setErrors({});
             }}
-            className={`flex-1 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all relative z-10 ${activeTab === "client" ? "text-white shadow-lg" : "text-white/40 hover:text-white/70"}`}
+            className={`flex-1 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all relative z-10 ${activeTab === "client" ? "text-snow" : "text-white/55 hover:text-white/70"}`}
           >
             <ShoppingBag size={16} /> Sou Cliente
           </button>
@@ -255,7 +255,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
               setActiveTab("admin");
               setErrors({});
             }}
-            className={`flex-1 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all relative z-10 ${activeTab === "admin" ? "text-white shadow-lg" : "text-white/40 hover:text-white/70"}`}
+            className={`flex-1 py-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 transition-all relative z-10 ${activeTab === "admin" ? "text-snow" : "text-white/55 hover:text-white/70"}`}
           >
             <ShieldCheck size={16} /> Sou Admin
           </button>
@@ -269,7 +269,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
           <form onSubmit={(e) => { e.preventDefault(); handleClientSubmit(); }} className="space-y-5 animate-fade-in">
             <div className="text-center mb-4">
               <h2 className="text-xl font-bold">Olá! 👋</h2>
-              <p className="text-sm text-white/50">
+              <p className="text-sm text-white/65">
                 Informe seus dados para acompanhar seu pedido.
               </p>
             </div>
@@ -277,7 +277,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             {/* Input Nome */}
             <div>
               <label
-                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.name ? "text-red-400" : "text-white/40"}`}
+                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.name ? "text-red-700" : "text-white/55"}`}
               >
                 Nome Completo
               </label>
@@ -299,7 +299,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             {/* Input Telefone */}
             <div>
               <label
-                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.phone ? "text-red-400" : "text-white/40"}`}
+                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.phone ? "text-red-700" : "text-white/55"}`}
               >
                 WhatsApp
               </label>
@@ -333,7 +333,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
               <div
                 className={`w-5 h-5 rounded flex items-center justify-center border transition-all ${rememberMe ? "bg-primary border-primary" : "border-white/30"}`}
               >
-                {rememberMe && <CheckSquare size={14} className="text-white" />}
+                {rememberMe && <CheckSquare size={14} className="text-snow" />}
               </div>
               <p className="text-xs text-white/80 select-none">
                 Lembrar meus dados neste dispositivo.
@@ -343,7 +343,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all mt-4 flex items-center justify-center"
+              className="w-full bg-primary hover:bg-primary-dark text-snow font-bold py-4 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all mt-4 flex items-center justify-center"
             >
               {loading ? (
                 <Loader className="animate-spin" />
@@ -360,10 +360,10 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
         {activeTab === "admin" && (
           <form onSubmit={(e) => { e.preventDefault(); handleAdminSubmit(); }} className="space-y-5 animate-fade-in">
             <div className="text-center mb-4">
-              <h2 className="text-xl font-bold text-red-400">
+              <h2 className="text-xl font-bold text-red-700">
                 Acesso Restrito 🔒
               </h2>
-              <p className="text-sm text-white/50">
+              <p className="text-sm text-white/65">
                 Área exclusiva para gerenciamento da loja.
               </p>
             </div>
@@ -371,7 +371,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             {/* Input Email */}
             <div>
               <label
-                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.email ? "text-red-400" : "text-white/40"}`}
+                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.email ? "text-red-700" : "text-white/55"}`}
               >
                 E-mail Admin
               </label>
@@ -393,7 +393,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             {/* Input Senha */}
             <div>
               <label
-                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.password ? "text-red-400" : "text-white/40"}`}
+                className={`text-xs font-bold uppercase ml-1 mb-2 block ${errors.password ? "text-red-700" : "text-white/55"}`}
               >
                 Senha
               </label>
@@ -418,7 +418,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-xs font-bold text-red-400/70 hover:text-red-400 transition-colors"
+                  className="text-xs font-bold text-red-700/70 hover:text-red-700 transition-colors"
                 >
                   Esqueci minha senha
                 </button>
@@ -428,7 +428,7 @@ const SignupScreen = ({ onNavigate, onLogin, user, cartLength }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
+              className="w-full bg-red-500 hover:bg-red-600 text-snow font-bold py-4 rounded-xl shadow-lg shadow-red-500/20 active:scale-95 transition-all mt-4 flex items-center justify-center gap-2"
             >
               {loading ? (
                 <Loader className="animate-spin" />

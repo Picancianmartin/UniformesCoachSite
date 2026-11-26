@@ -6,8 +6,16 @@ import {
   Ruler,
 } from "lucide-react";
 import SizeGuideModal from "../components/SizeGuideModal";
+import Header from "../components/Header";
+import { NO_SIZE, formatPrice, hasSizes } from "../lib/products";
 
-const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
+const ProductDetailScreen = ({
+  onNavigate,
+  onAddToCart,
+  product,
+  cartItems = [],
+  user,
+}) => {
   const [sizeTop, setSizeTop] = useState(null);
   const [sizeBottom, setSizeBottom] = useState(null);
   const [sizeStandard, setSizeStandard] = useState(null);
@@ -53,13 +61,15 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
   })();
 
   const isKit = product.category === "kit" || product.category === "kits";
-  const canAdd = isKit ? sizeTop && sizeBottom : sizeStandard;
+  // Equipamentos e acessórios: sem escolha de tamanho, vão como "Único".
+  const noSize = !isKit && !hasSizes(product);
+  const canAdd = noSize ? true : isKit ? sizeTop && sizeBottom : sizeStandard;
 
   const handleAdd = () => {
     if (!canAdd) return;
     const selectedSizes = isKit
       ? { top: sizeTop, bottom: sizeBottom }
-      : { standard: sizeStandard };
+      : { standard: noSize ? NO_SIZE : sizeStandard };
 
     onAddToCart({ ...product, isKit, selectedSizes });
   };
@@ -73,7 +83,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
         ? "border-white/5 text-white/10 bg-white/5 cursor-not-allowed line-through opacity-50"
         : isSelected
           ? "border-primary text-primary shadow-[0_0_15px_rgba(0,123,186,0.4)] bg-primary/5 scale-105"
-          : "border-white/10 text-white/40 hover:border-white/30 hover:text-white bg-transparent"
+          : "border-white/10 text-white/55 hover:border-white/30 hover:text-white bg-transparent"
     }
   `;
 
@@ -82,23 +92,60 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
   const optionsStandard = getAvailableSizes("standard");
   const isAvailable = (size, options) => options.includes(size);
 
+  const buyButton = (
+    <button
+      onClick={handleAdd}
+      disabled={!canAdd}
+      className={`
+          w-full h-14 rounded-xl font-bold text-base flex items-center justify-center gap-3 transition-all shadow-lg
+          ${
+            canAdd
+              ? "bg-primary hover:brightness-110 text-snow shadow-primary/25 active:scale-95"
+              : "bg-white/5 text-white/55 cursor-not-allowed"
+          }
+        `}
+    >
+      <ShoppingBag size={20} />
+      {canAdd ? "Adicionar à Sacola" : "Selecione os tamanhos"}
+    </button>
+  );
+
   return (
-    <div className="min-h-screen bg-navy font-outfit text-white pb-24 relative">
-      
-      {/* --- Botão Voltar (Fixo sobre tudo) --- */}
+    <div className="min-h-screen bg-navy font-outfit text-white pb-28 lg:pb-16 relative">
+      {/* Desktop: cabeçalho da loja. No celular a foto ocupa o topo e fica só o botão voltar. */}
+      <div className="hidden lg:block">
+        <Header
+          showCart
+          cartCount={cartItems.length}
+          onCart={() => onNavigate("cart")}
+          showAccount
+          onAccount={() => onNavigate("account")}
+          onNavigate={onNavigate}
+          user={user}
+        />
+      </div>
+
+      {/* --- Botão Voltar (celular, fixo sobre a foto) --- */}
       <button
         onClick={() => onNavigate("catalog")}
-        className="fixed top-6 left-6 lg:left-[calc(6rem+1.5rem)] w-10 h-10 bg-black/30 backdrop-blur-md border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all z-50"
+        className="lg:hidden fixed top-6 left-6 w-10 h-10 bg-black/[0.04] backdrop-blur-md border border-white/10 rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all z-50"
         aria-label="Voltar"
-      >{/* lg:left offset = sidebar width (6rem/96px) + spacing (1.5rem/24px) */}
+      >
         <ArrowLeft size={20} />
       </button>
 
       {/* --- Desktop 2-col layout / Mobile stacked --- */}
-      <div className="lg:max-w-5xl lg:mx-auto lg:px-8 lg:pt-8 lg:grid lg:grid-cols-2 lg:gap-10 lg:items-start">
+      <div className="lg:max-w-5xl lg:mx-auto lg:px-8 lg:pt-52">
+        <button
+          onClick={() => onNavigate("catalog")}
+          className="hidden lg:inline-flex items-center gap-2 mb-6 text-sm text-white/65 hover:text-white transition-colors"
+        >
+          <ArrowLeft size={16} /> Voltar ao catálogo
+        </button>
+      <div className="lg:grid lg:grid-cols-2 lg:gap-10 lg:items-start">
 
         {/* --- HERO SECTION (IMAGEM) --- */}
-        <div className="relative h-[55vh] lg:h-auto lg:aspect-[3/4] lg:rounded-2xl lg:overflow-hidden lg:sticky lg:top-8 w-full bg-navy-light group">
+        <div className="relative h-[55vh] lg:h-auto lg:aspect-[3/4] lg:rounded-2xl lg:overflow-hidden lg:sticky lg:top-28 w-full bg-navy-light group">
           <div
             ref={scrollRef}
             onScroll={handleScroll}
@@ -121,7 +168,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
                 </div>
               ))
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-navy-light text-white/20">
+              <div className="w-full h-full flex items-center justify-center bg-navy-light text-white/35">
                 <ShoppingBag size={48} />
               </div>
             )}
@@ -146,7 +193,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
                 {product.collection || "Coleção Oficial"}
               </span>
               {(product.pronta_entrega || product.is_ready) && (
-                <span className="bg-green-500/20 border border-green-500/30 text-green-400 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider backdrop-blur-md flex items-center gap-1">
+                <span className="bg-green-500/20 border border-green-500/30 text-green-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider backdrop-blur-md flex items-center gap-1">
                   <ShieldCheck size={10} /> Pronta Entrega
                 </span>
               )}
@@ -155,7 +202,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
               {product.name}
             </h1>
             <p className="text-2xl font-bold text-primary drop-shadow-md">
-              R$ {Number(product.price).toFixed(2)}
+              {formatPrice(product.price)}
             </p>
           </div>
         </div>
@@ -170,7 +217,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
                 {product.collection || "Coleção Oficial"}
               </span>
               {(product.pronta_entrega || product.is_ready) && (
-                <span className="bg-green-500/20 border border-green-500/30 text-green-400 text-xs font-bold px-3 py-1.5 rounded uppercase tracking-wider flex items-center gap-1">
+                <span className="bg-green-500/20 border border-green-500/30 text-green-700 text-xs font-bold px-3 py-1.5 rounded uppercase tracking-wider flex items-center gap-1">
                   <ShieldCheck size={12} /> Pronta Entrega
                 </span>
               )}
@@ -179,10 +226,11 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
               {product.name}
             </h1>
             <p className="text-3xl font-bold text-primary">
-              R$ {Number(product.price).toFixed(2)}
+              {formatPrice(product.price)}
             </p>
           </div>
-        {/* --- SELETORES DE TAMANHO --- */}
+        {/* --- SELETORES DE TAMANHO (ocultos em produtos sem tamanho) --- */}
+        {!noSize && (
         <div className="space-y-6">
           {isKit ? (
             /* --- KIT --- */
@@ -193,7 +241,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
                     Parte de Cima
                   </h3>
                 </div>
-                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                <div className="flex gap-3 flex-wrap">
                   {ALL_SIZES.map((s) => {
                     const avail = isAvailable(s, optionsTop);
                     return (
@@ -216,7 +264,7 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
                     Parte de Baixo
                   </h3>
                 </div>
-                <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                <div className="flex gap-3 flex-wrap">
                   {ALL_SIZES.map((s) => {
                     const avail = isAvailable(s, optionsBottom);
                     return (
@@ -262,34 +310,34 @@ const ProductDetailScreen = ({ onNavigate, onAddToCart, product }) => {
           {/* GUIA DE MEDIDAS */}
           <button
             onClick={() => setShowSizeGuide(true)}
-            className="text-[10px] lg:text-xs text-white/40 underline flex items-center gap-1 hover:text-white transition-colors"
+            className="text-[10px] lg:text-xs text-white/55 underline flex items-center gap-1 hover:text-white transition-colors"
           >
             <Ruler size={12} /> Guia de medidas
           </button>
         </div>
+        )}
+
+          {/* Desktop: botão de compra ao lado da foto (no celular fica na barra fixa) */}
+          <div className="hidden lg:block">{buyButton}</div>
+
+          {product.description && (
+            <div className="border-t border-white/10 pt-6">
+              <h3 className="text-sm font-bold text-white/80 uppercase tracking-wide mb-2">
+                Descrição
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed whitespace-pre-line">
+                {product.description}
+              </p>
+            </div>
+          )}
       </div>{/* End details column */}
 
       </div>{/* End 2-col grid */}
+      </div>
 
-      {/* --- FOOTER FIXO --- */}
-      <div className="fixed bottom-0 left-0 w-full p-6 bg-navy/95 backdrop-blur-xl border-t border-white/10 z-30 safe-area-bottom lg:pl-24">
-        <div className="max-w-[428px] lg:max-w-5xl mx-auto">
-          <button
-            onClick={handleAdd}
-            disabled={!canAdd}
-            className={`
-                w-full h-14 lg:h-16 rounded-xl font-bold text-base lg:text-lg flex items-center justify-center gap-3 transition-all shadow-lg
-                ${
-                  canAdd
-                    ? "bg-primary hover:brightness-110 text-white shadow-primary/25 active:scale-95"
-                    : "bg-white/5 text-white/20 cursor-not-allowed"
-                }
-              `}
-          >
-            <ShoppingBag size={20} />
-            {canAdd ? "Adicionar à Sacola" : "Selecione os tamanhos"}
-          </button>
-        </div>
+      {/* --- BARRA DE COMPRA FIXA (celular) --- */}
+      <div className="lg:hidden fixed bottom-0 left-0 w-full p-4 bg-navy/95 backdrop-blur-xl border-t border-white/10 z-30 safe-area-bottom">
+        <div className="max-w-[428px] mx-auto">{buyButton}</div>
       </div>
 
       <SizeGuideModal

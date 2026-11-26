@@ -98,7 +98,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
     if (s.includes("retirada")) {
       return {
         label: "Pronto p/ Retirada", // O texto que aparece na TAG
-        color: "text-cyan-400", // Cor do texto (Azul Ciano)
+        color: "text-cyan-700", // Cor do texto (Azul Ciano)
         bg: "bg-cyan-500/10", // Fundo da tag
         border: "border-cyan-500/20",
         icon: <MapPin size={16} />, // Ícone (Importe o MapPin do lucide-react)
@@ -111,7 +111,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
       s.includes("finalizado")
     ) {
       return {
-        color: "text-green-400",
+        color: "text-green-700",
         bg: "bg-green-500/10",
         border: "border-green-500/20",
         icon: <CheckCircle size={14} />,
@@ -121,7 +121,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
 
     if (s.includes("retirada pendente") || s.includes("pronto")) {
       return {
-        color: "text-cyan-400",
+        color: "text-cyan-700",
         bg: "bg-cyan-500/10",
         border: "border-cyan-500/20",
         icon: <MapPin size={14} />,
@@ -131,7 +131,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
 
     if (s.includes("separação")) {
       return {
-        color: "text-orange-400",
+        color: "text-orange-700",
         bg: "bg-orange-500/10",
         border: "border-orange-500/20",
         icon: <Box size={14} />,
@@ -142,7 +142,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
     if (s.includes("produção") || s.includes("fabricação")) {
       const daysLeft = getDaysRemaining(order.created_at);
       return {
-        color: "text-purple-400",
+        color: "text-purple-700",
         bg: "bg-purple-500/10",
         border: "border-purple-500/20",
         icon: <Hammer size={14} />,
@@ -152,7 +152,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
 
     if (s.includes("pagamento") || s.includes("aguardando")) {
       return {
-        color: "text-yellow-400",
+        color: "text-yellow-700",
         bg: "bg-yellow-500/10",
         border: "border-yellow-500/20",
         icon: <Hourglass size={14} />,
@@ -162,7 +162,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
 
     if (s.includes("cancelado")) {
       return {
-        color: "text-red-400",
+        color: "text-red-700",
         bg: "bg-red-500/10",
         border: "border-red-500/20",
         icon: <AlertCircle size={14} />,
@@ -171,7 +171,7 @@ const AccountScreen = ({ onNavigate, user, onLogout, isAdmin }) => {
     }
 
     return {
-      color: "text-white/50",
+      color: "text-white/65",
       bg: "bg-white/5",
       border: "border-white/10",
       icon: <Package size={14} />,
@@ -271,7 +271,7 @@ Minha dúvida é:
   return (
     <div className="min-h-screen bg-navy pb-24 lg:pb-8 animate-fade-in font-outfit text-white relative">
       {/* HEADER */}
-      <div className="pt-6 px-6 lg:px-10 pb-6 border-b border-white/5 bg-navy/80 backdrop-blur-xl sticky top-0 z-20 flex justify-between items-center lg:pl-24">
+      <div className="pt-6 px-6 lg:px-10 pb-6 border-b border-white/5 bg-navy/80 backdrop-blur-xl sticky top-0 z-20 flex justify-between items-center">
         <div className="flex items-center gap-3">
           {/* Botão Voltar */}
           <button
@@ -293,7 +293,7 @@ Minha dúvida é:
               <h1 className="text-2xl font-bold text-white">Minha Conta</h1>
             </div>
 
-            <p className="text-white/50 text-sm">
+            <p className="text-white/65 text-sm">
               {isLoggedIn
                 ? `Olá, ${user?.name ? user.name.split(" ")[0] : isAdmin && user?.email ? user.email.split("@")[0].charAt(0).toUpperCase() + user.email.split("@")[0].slice(1) : "Admin"}!`
                 : "Identifique-se"}
@@ -326,17 +326,17 @@ Minha dúvida é:
                 <h2 className="font-bold text-lg text-white">
                   Entrar ou Cadastrar
                 </h2>
-                <p className="text-white/50 text-xs">
+                <p className="text-white/65 text-xs">
                   Acompanhe seus pedidos em tempo real
                 </p>
               </div>
             </div>
-            <ChevronRight className="text-white/30 group-hover:text-primary transition-colors" />
+            <ChevronRight className="text-white/45 group-hover:text-primary transition-colors" />
           </button>
         ) : (
           <div className="glass-panel p-6 rounded-3xl relative overflow-hidden space-y-6 border border-white/10">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-xl shadow-primary/20 transform rotate-3">
+              <div className="w-16 h-16 bg-gradient-to-br from-primary to-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold text-snow shadow-xl shadow-primary/20 transform rotate-3">
                 {/* Ícone: Inicial do nome ou inicial do e-mail para Admins */}
                 {user?.name ? (
                   user.name.charAt(0).toUpperCase()
@@ -356,7 +356,7 @@ Minha dúvida é:
                       : "Cliente")}
                 </h2>
 
-                <p className="text-white/50 text-xs font-mono bg-white/5 px-2 py-1 rounded inline-block mt-1">
+                <p className="text-white/65 text-xs font-mono bg-white/5 px-2 py-1 rounded inline-block mt-1">
                   {/* Se for Admin, mostra o e-mail logado. Se não, o telefone. */}
                   {isAdmin ? user?.email : user?.phone || "Acesso Identificado"}
                 </p>
@@ -366,7 +366,7 @@ Minha dúvida é:
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={onLogout}
-                className={`py-3 px-4 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:text-red-400 hover:bg-red-500/10 hover:border-red-500/20 text-xs font-bold flex items-center justify-center gap-2 transition-all ${!isAdmin ? "col-span-2" : ""}`}
+                className={`py-3 px-4 rounded-xl border border-white/10 bg-white/5 text-white/70 hover:text-red-700 hover:bg-red-500/10 hover:border-red-500/20 text-xs font-bold flex items-center justify-center gap-2 transition-all ${!isAdmin ? "col-span-2" : ""}`}
               >
                 <LogOut size={16} /> Sair
               </button>
@@ -374,7 +374,7 @@ Minha dúvida é:
               {isAdmin && (
                 <button
                   onClick={() => onNavigate("admin")}
-                  className="py-3 px-4 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:text-primary hover:bg-primary/10 hover:border-primary/20 text-xs font-bold flex items-center justify-center gap-2 transition-all"
+                  className="py-3 px-4 rounded-xl border border-white/10 bg-white/5 text-white/70 hover:text-primary hover:bg-primary/10 hover:border-primary/20 text-xs font-bold flex items-center justify-center gap-2 transition-all"
                 >
                   <ShieldCheck size={16} /> Painel
                 </button>
@@ -386,11 +386,11 @@ Minha dúvida é:
         {/* LISTA DE PEDIDOS */}
         <div>
           <div className="flex justify-between items-end mb-4 px-1">
-            <h3 className="text-xs font-bold text-white/40 uppercase tracking-widest flex items-center gap-2">
+            <h3 className="text-xs font-bold text-white/55 uppercase tracking-widest flex items-center gap-2">
               <Package size={14} /> Seus Pedidos
             </h3>
             {isLoggedIn && myOrders.length > 0 && (
-              <span className="text-[10px] text-white/30">
+              <span className="text-[10px] text-white/45">
                 {myOrders.length} pedidos
               </span>
             )}
@@ -399,7 +399,7 @@ Minha dúvida é:
           {!isLoggedIn ? (
             <div className="text-center py-16 px-6 rounded-3xl border border-dashed border-white/10 bg-white/5">
               <Package size={48} className="mx-auto mb-4 text-white/10" />
-              <p className="text-white/40 text-sm mb-4">
+              <p className="text-white/55 text-sm mb-4">
                 Faça login para ver seu histórico.
               </p>
               <button
@@ -416,7 +416,7 @@ Minha dúvida é:
             </div>
           ) : !myOrders || myOrders.length === 0 ? (
             <div className="text-center py-12 opacity-50 bg-white/5 rounded-3xl border border-white/5">
-              <ShoppingBag size={40} className="mx-auto mb-3 text-white/20" />
+              <ShoppingBag size={40} className="mx-auto mb-3 text-white/35" />
               <p className="text-sm">Você ainda não fez nenhum pedido.</p>
             </div>
           ) : (
@@ -453,7 +453,7 @@ Minha dúvida é:
                             className={`w-2 h-2 rounded-full ${statusInfo.bg.replace("/10", "/20")} animate-pulse`}
                           />
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-white/50">
+                        <div className="flex items-center gap-2 text-[11px] text-white/65">
                           <span>{formatDate(order.created_at)}</span>
                           <span>•</span>
                           <span>{formatTime(order.created_at)}</span>
@@ -475,7 +475,7 @@ Minha dúvida é:
                           return (
                             <div
                               key={idx}
-                              className="w-8 h-8 rounded-full bg-navy-light border border-white/10 flex items-center justify-center text-[10px] text-white/50 relative z-0"
+                              className="w-8 h-8 rounded-full bg-navy-light border border-white/10 flex items-center justify-center text-[10px] text-white/65 relative z-0"
                             >
                               {(item.isKit || item.is_kit) ? "K" : safeName.charAt(0)}
                             </div>
@@ -487,7 +487,7 @@ Minha dúvida é:
                           </div>
                         )}
                       </div>
-                      <p className="text-xs text-white/50 mt-2 truncate">
+                      <p className="text-xs text-white/65 mt-2 truncate">
                         {itemsList.length} itens:{" "}
                         {itemsList.map(getItemName).join(", ")}
                       </p>
@@ -495,14 +495,14 @@ Minha dúvida é:
 
                     {/* Footer */}
                     <div className="flex justify-between items-center pl-3 pt-3 border-t border-white/5">
-                      <span className="text-[10px] font-bold text-white/30 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-white/45 uppercase tracking-wider">
                         Total
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-white text-lg">
                           R$ {formatMoney(order.total)}
                         </span>
-                        <div className="bg-white/5 p-1.5 rounded-full group-hover:bg-primary group-hover:text-white transition-colors text-white/30">
+                        <div className="bg-white/5 p-1.5 rounded-full group-hover:bg-primary group-hover:text-snow transition-colors text-white/45">
                           <ChevronRight size={14} />
                         </div>
                       </div>
@@ -526,11 +526,11 @@ Minha dúvida é:
             ></div>
 
             {/* MUDANÇA 2: Ajuste de altura para max-h-[80vh] para sobrar espaço e não colar no topo/fundo */}
-            <div className="bg-[#0f172a] border-t sm:border border-white/10 w-full max-w-md sm:rounded-3xl rounded-t-[2rem] shadow-2xl flex flex-col relative z-10 animate-slide-up h-[80vh] sm:h-auto sm:max-h-[85vh]">
+            <div className="bg-navy-light border-t sm:border border-white/10 w-full max-w-md sm:rounded-3xl rounded-t-[2rem] shadow-2xl flex flex-col relative z-10 animate-slide-up h-[80vh] sm:h-auto sm:max-h-[85vh]">
               {/* --- CABEÇALHO --- */}
-              <div className="p-6 border-b border-white/5 flex justify-between items-start bg-[#0f172a] shrink-0 rounded-t-[2rem]">
+              <div className="p-6 border-b border-white/5 flex justify-between items-start bg-navy-light shrink-0 rounded-t-[2rem]">
                 <div>
-                  <p className="text-xs text-white/40 font-bold uppercase tracking-wider mb-1">
+                  <p className="text-xs text-white/55 font-bold uppercase tracking-wider mb-1">
                     Detalhes do Pedido
                   </p>
                   <div
@@ -566,7 +566,7 @@ Minha dúvida é:
               </div>
 
               {/* --- CORPO COM SCROLL --- */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#0f172a]">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-navy-light">
                 {(() => {
                   const status = getStatusConfig(selectedOrder);
                   return (
@@ -582,7 +582,7 @@ Minha dúvida é:
                         <p className={`text-sm font-bold ${status.color}`}>
                           {status.label}
                         </p>
-                        <p className="text-[10px] text-white/50">
+                        <p className="text-[10px] text-white/65">
                           Atualizado em {formatDate(selectedOrder.created_at)}
                         </p>
                       </div>
@@ -592,35 +592,35 @@ Minha dúvida é:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-[10px] text-white/40 uppercase font-bold">
+                    <p className="text-[10px] text-white/55 uppercase font-bold">
                       Data
                     </p>
                     <p className="text-sm font-bold text-white flex items-center gap-2">
-                      <Calendar size={14} className="text-white/30" />{" "}
+                      <Calendar size={14} className="text-white/45" />{" "}
                       {formatDate(selectedOrder.created_at)}
                     </p>
-                    <p className="text-xs text-white/50 pl-6">
+                    <p className="text-xs text-white/65 pl-6">
                       {formatTime(selectedOrder.created_at)}
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] text-white/40 uppercase font-bold">
+                    <p className="text-[10px] text-white/55 uppercase font-bold">
                       Pagamento
                     </p>
                     <p className="text-sm font-bold text-white flex items-center gap-2">
-                      <CreditCard size={14} className="text-white/30" />
+                      <CreditCard size={14} className="text-white/45" />
                       {selectedOrder.payment_method?.includes("pix")
                         ? "Pix"
                         : "Cartão/Outro"}
                     </p>
-                    <p className="text-xs text-white/50 pl-6">
+                    <p className="text-xs text-white/65 pl-6">
                       R$ {formatMoney(selectedOrder.total)}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-bold text-white/40 uppercase tracking-widest mb-4 flex items-center gap-2">
+                  <h4 className="text-xs font-bold text-white/55 uppercase tracking-widest mb-4 flex items-center gap-2">
                     <ShoppingBag size={14} /> Itens (
                     {Array.isArray(selectedOrder.items)
                       ? selectedOrder.items.length
@@ -634,7 +634,7 @@ Minha dúvida é:
                           key={idx}
                           className="flex gap-4 bg-white/5 p-4 rounded-2xl border border-white/5"
                         >
-                          <div className="w-12 h-12 bg-navy rounded-xl flex items-center justify-center text-white/20 border border-white/5 flex-shrink-0 overflow-hidden relative">
+                          <div className="w-12 h-12 bg-navy rounded-xl flex items-center justify-center text-white/35 border border-white/5 flex-shrink-0 overflow-hidden relative">
                             {item.image ? (
                               <img
                                 src={item.image}
@@ -662,24 +662,24 @@ Minha dúvida é:
                                 Qtd: {item.quantity}
                               </span>
                               {(item.collection || item.colecao) && (
-                                <span className="text-[9px] bg-purple-500/10 text-purple-300 px-2 py-0.5 rounded font-bold border border-purple-500/20 uppercase">
+                                <span className="text-[9px] bg-purple-500/10 text-purple-700 px-2 py-0.5 rounded font-bold border border-purple-500/20 uppercase">
                                   {item.collection || item.colecao}
                                 </span>
                               )}
                               {(item.isKit || item.is_kit) ? (
                                 <>
-                                  <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/50 border border-white/5">
+                                  <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/65 border border-white/5">
                                     T:{" "}
                                     {item.selectedSizes?.top || item.size_top}
                                   </span>
-                                  <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/50 border border-white/5">
+                                  <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/65 border border-white/5">
                                     B:{" "}
                                     {item.selectedSizes?.bottom ||
                                       item.size_bottom}
                                   </span>
                                 </>
                               ) : (
-                                <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/50 border border-white/5">
+                                <span className="text-[10px] bg-navy-light px-2 py-0.5 rounded text-white/65 border border-white/5">
                                   T:{" "}
                                   {item.selectedSizes?.standard ||
                                     item.size_standard ||
@@ -695,9 +695,9 @@ Minha dúvida é:
               </div>
 
               {/* --- RODAPÉ (Valor Total e Botão Ajuda) --- */}
-              <div className="p-6 border-t border-white/10 bg-[#0f172a] shrink-0 pb-8 sm:pb-6 rounded-b-[2rem] sm:rounded-b-3xl">
+              <div className="p-6 border-t border-white/10 bg-navy-light shrink-0 pb-8 sm:pb-6 rounded-b-[2rem] sm:rounded-b-3xl">
                 <div className="flex justify-between items-center mb-4">
-                  <p className="text-sm text-white/50">Valor Total</p>
+                  <p className="text-sm text-white/65">Valor Total</p>
                   <p className="text-2xl font-bold text-primary">
                     R$ {formatMoney(selectedOrder.total)}
                   </p>
@@ -706,7 +706,7 @@ Minha dúvida é:
                   onClick={() => openSupport(selectedOrder)}
                   className="w-full py-4 bg-white/5 hover:bg-white/10 text-white font-bold rounded-xl transition-all border border-white/10 flex items-center justify-center gap-2 active:scale-95"
                 >
-                  <HelpCircle size={18} className="text-white/60" />
+                  <HelpCircle size={18} className="text-white/70" />
                   Ajuda com este pedido
                 </button>
               </div>

@@ -12,7 +12,7 @@ export default function ChartContainer({ title, subtitle, icon: Icon, iconColor,
             <h3 className="font-bold text-white text-sm uppercase tracking-wider">
               {title}
             </h3>
-            {subtitle && <p className="text-[10px] text-slate-400 mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[10px] text-slate-500 mt-0.5">{subtitle}</p>}
           </div>
         </div>
         {headerContent}

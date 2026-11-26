@@ -17,7 +17,7 @@ const PixScreen = ({ onNavigate }) => {
       <div className="p-5">
         <h2 className="text-2xl font-bold text-center mb-6">Escaneie o QR Code</h2>
         
-        <div className="w-60 h-60 mx-auto mb-6 bg-white rounded-2xl flex items-center justify-center text-[180px]">⬛</div>
+        <div className="w-60 h-60 mx-auto mb-6 bg-snow rounded-2xl flex items-center justify-center text-[180px]">⬛</div>
 
         <p className="text-center text-sm text-white/70 mb-5">Ou copie o código PIX abaixo</p>
 

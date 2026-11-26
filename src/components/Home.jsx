@@ -16,7 +16,7 @@ const Home = () => {
           <img src="/logo.svg" alt="Coach David Sousa" className="mx-auto mb-2 w-12" />
           <h1 className="text-2xl font-semibold">Coach David Sousa</h1>
           <p className="text-sm text-secondary mb-4">Beach Tennis Apparel</p>
-          <button className="bg-primary text-white w-full py-2 rounded-xl font-medium hover:scale-95 transition">
+          <button className="bg-primary text-snow w-full py-2 rounded-xl font-medium hover:scale-95 transition">
             Encomendar Agora
           </button>
         </GlassCard>
@@ -60,7 +60,7 @@ const Home = () => {
 }
 
 const NavItem = ({ icon, label, active }) => (
-  <div className={`flex flex-col items-center text-xs ${active ? 'text-white' : 'text-white/50'}`}>
+  <div className={`flex flex-col items-center text-xs ${active ? 'text-white' : 'text-white/65'}`}>
     <div className="text-lg">{icon}</div>
     <span>{label}</span>
   </div>

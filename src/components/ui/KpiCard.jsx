@@ -13,7 +13,7 @@ export default function KpiCard({ title, value, icon: Icon, color, trend }) {
         
         {/* Tag de Tendência (ex: +12%) */}
         {trend && (
-          <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg flex items-center gap-1 border border-emerald-500/20">
+          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-500/10 px-2.5 py-1 rounded-lg flex items-center gap-1 border border-emerald-500/20">
             <TrendingUp size={12} /> {trend}
           </span>
         )}
@@ -21,7 +21,7 @@ export default function KpiCard({ title, value, icon: Icon, color, trend }) {
       
       {/* Textos */}
       <div>
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">
           {title}
         </p>
         <h3 className="text-3xl font-bold text-white tracking-tight">

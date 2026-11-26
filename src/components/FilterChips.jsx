@@ -5,7 +5,7 @@ const FilterChips = ({ label, options, selected, onSelect }) => {
     <div className="py-2">
       {/* Label estilizado (Padrão App) */}
       {label && (
-        <p className="text-xs font-bold text-white/40 uppercase tracking-widest mb-3 ml-1">
+        <p className="text-xs font-bold text-white/55 uppercase tracking-widest mb-3 ml-1">
           {label}
         </p>
       )}
@@ -27,8 +27,8 @@ const FilterChips = ({ label, options, selected, onSelect }) => {
                 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border
                 whitespace-nowrap active:scale-95 flex items-center gap-2
                 ${isActive
-                  ? "bg-primary border-primary text-white shadow-lg shadow-primary/20 scale-[1.02]"
-                  : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:border-white/20 hover:text-white"
+                  ? "bg-primary border-primary text-snow shadow-lg shadow-primary/20 scale-[1.02]"
+                  : "bg-white/5 border-white/10 text-white/70 hover:bg-white/10 hover:border-white/20 hover:text-white"
                 }
               `}
             >
@@ -37,7 +37,7 @@ const FilterChips = ({ label, options, selected, onSelect }) => {
               
               {/* Bolinha de "Ativo" (Opcional, mas ajuda na UX visual) */}
               {isActive && (
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-snow animate-pulse" />
               )}
             </button>
           );

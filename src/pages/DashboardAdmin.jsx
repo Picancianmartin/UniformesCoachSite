@@ -27,7 +27,7 @@ import { exportToExcel } from "../utils/exportToExcel";
 // --- STATIC LABEL MAPS ---
 const STATUS_LABELS = {
   paid: "Pago", pending: "Pendente", "Em Produção": "Em Produção",
-  "Aguardando Comprovante": "Aguard. Comprovante", "Retirada Pendente": "Retirada Pendente",
+  "Aguardando Comprovante": "Aguard. Comprovante", "Aguardando Pagamento": "Aguard. Pix", "Retirada Pendente": "Retirada Pendente",
   "Concluído": "Concluído", "cancelado": "Cancelado",
 };
 const PAYMENT_LABELS = { credit_card: "Cartão", pickup: "Retirada", pix_manual: "Pix" };
@@ -48,8 +48,8 @@ function formatSize(order) {
 
 // --- TEMA LIMPO E SÓLIDO ---
 const THEME = {
-  bg: "bg-[#000D23]",
-  card: "bg-[#051e47]",
+  bg: "bg-navy",
+  card: "bg-navy-light",
   colors: { primary: "sky", secondary: "orange" },
 };
 
@@ -140,7 +140,7 @@ const KpiCard = ({ title, value, icon, color, subtext }) => {
     >
       <div className="flex justify-between items-start gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
             {title}
           </p>
           <h3 className="text-2xl sm:text-3xl font-bold text-white tracking-tight break-all">
@@ -157,7 +157,7 @@ const KpiCard = ({ title, value, icon, color, subtext }) => {
           <span
             className={`w-1.5 h-1.5 rounded-full ${c.dot}`}
           />
-          <p className="text-xs text-slate-400 font-medium">{subtext}</p>
+          <p className="text-xs text-slate-500 font-medium">{subtext}</p>
         </div>
       )}
     </div>
@@ -453,7 +453,7 @@ export default function DashboardAdmin({ onNavigate }) {
           <button
             onClick={() => onNavigate("admin")}
             aria-label="Voltar para Admin"
-            className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-slate-300 shadow-sm backdrop-blur-xl transition
+            className="group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-slate-700 shadow-sm backdrop-blur-xl transition
                  hover:bg-white/[0.06] hover:text-white
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
           >
@@ -469,13 +469,13 @@ export default function DashboardAdmin({ onNavigate }) {
                 Estatísticas de Vendas
               </h1>
 
-              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                 Dashboard executivo
               </span>
             </div>
 
-            <p className="mt-1 text-xs sm:text-sm text-slate-400">
+            <p className="mt-1 text-xs sm:text-sm text-slate-500">
               Analise performance por período e acompanhe tendências.
             </p>
           </div>
@@ -488,7 +488,7 @@ export default function DashboardAdmin({ onNavigate }) {
             <div
               role="tablist"
               aria-label="Períodos rápidos"
-              className="flex flex-wrap items-center gap-1 rounded-xl bg-black/20 p-1 md:flex-nowrap"
+              className="flex flex-wrap items-center gap-1 rounded-xl bg-black/[0.04] p-1 md:flex-nowrap"
             >
               {[
                 { label: "Hoje", key: "today" },
@@ -510,7 +510,7 @@ export default function DashboardAdmin({ onNavigate }) {
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40",
                       active
                         ? "bg-sky-500 text-white shadow-sm"
-                        : "text-slate-300/80 hover:text-white hover:bg-white/[0.06]",
+                        : "text-slate-700/80 hover:text-white hover:bg-white/[0.06]",
                     ].join(" ")}
                   >
                     {btn.label}
@@ -521,12 +521,12 @@ export default function DashboardAdmin({ onNavigate }) {
 
             {/* Datas digitáveis */}
             <div
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/10 px-3 py-2
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-black/[0.04] px-3 py-2
              focus-within:ring-2 focus-within:ring-sky-500/40"
               onFocusCapture={() => setDatesFocused(true)}
               onBlurCapture={() => setDatesFocused(false)}
             >
-              <Calendar size={18} className="shrink-0 text-slate-300/70" />
+              <Calendar size={18} className="shrink-0 text-slate-700/70" />
 
               <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="min-w-[16px] flex-1">
@@ -559,7 +559,7 @@ export default function DashboardAdmin({ onNavigate }) {
                     inputMode="numeric"
                     placeholder="Início (dd/mm/aaaa)"
                     className={[
-                      "w-full rounded-lg border px-3 py-2 text-sm text-white placeholder:text-slate-400",
+                      "w-full rounded-lg border px-3 py-2 text-sm text-white placeholder:text-slate-500",
                       "bg-white/[0.03] border-white/10 outline-none",
                       "focus:ring-2 focus:ring-sky-500/40",
                       startInvalid ? "border-rose-500/60" : "",
@@ -567,7 +567,7 @@ export default function DashboardAdmin({ onNavigate }) {
                   />
                 </div>
 
-                <span className="hidden sm:block text-slate-400/60">—</span>
+                <span className="hidden sm:block text-slate-500/60">—</span>
 
                 <div className="min-w-[16px] flex-1">
                   <label className="sr-only">Data fim</label>
@@ -599,7 +599,7 @@ export default function DashboardAdmin({ onNavigate }) {
                     inputMode="numeric"
                     placeholder="Fim (dd/mm/aaaa)"
                     className={[
-                      "w-full rounded-lg border px-3 py-2 text-sm text-white placeholder:text-slate-400",
+                      "w-full rounded-lg border px-3 py-2 text-sm text-white placeholder:text-slate-500",
                       "bg-white/[0.03] border-white/10 outline-none",
                       "focus:ring-2 focus:ring-sky-500/40",
                       endInvalid ? "border-rose-500/60" : "",
@@ -618,8 +618,8 @@ export default function DashboardAdmin({ onNavigate }) {
                   aria-label="Aplicar período"
                   className={[
                     "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition",
-                    "border-emerald-500/25 bg-emerald-500/15 text-emerald-200",
-                    "hover:bg-emerald-500/25 hover:text-emerald-100",
+                    "border-emerald-500/25 bg-emerald-500/15 text-emerald-700",
+                    "hover:bg-emerald-500/25 hover:text-emerald-700",
                     "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40",
                     "disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-500/15",
                   ].join(" ")}
@@ -634,7 +634,7 @@ export default function DashboardAdmin({ onNavigate }) {
                 <button
                   onClick={() => setQuickDate("all")}
                   aria-label="Limpar período"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300/70 transition
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-700/70 transition
                  hover:bg-white/[0.06] hover:text-white
                  focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
                 >
@@ -678,7 +678,7 @@ export default function DashboardAdmin({ onNavigate }) {
         <div className="p-4 sm:p-6 pb-4 border-b border-white/5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <Title className="text-white">Relatório Detalhado de Vendas</Title>
-            <Text className="text-slate-400 text-xs sm:text-sm">
+            <Text className="text-slate-500 text-xs sm:text-sm">
               Listagem completa dos itens vendidos no período.
             </Text>
           </div>
@@ -694,35 +694,35 @@ export default function DashboardAdmin({ onNavigate }) {
         </div>
 
         {/* Wrapper de Scroll Horizontal com min-w para a tabela não espremer */}
-        <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto bg-[#000D23]/50 rounded-b-2xl border-t border-white/10">
+        <div className="overflow-x-auto w-full max-h-[600px] overflow-y-auto bg-navy/50 rounded-b-2xl border-t border-white/10">
           <table className="w-full min-w-[1000px] text-left border-collapse text-sm">
-            <thead className="sticky top-0 bg-[#0a275c] z-10 shadow-md">
+            <thead className="sticky top-0 bg-navy-light z-10 shadow-md">
               <tr>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Data
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Cliente
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Produto
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Tamanho
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Coleção
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider text-center whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider text-center whitespace-nowrap">
                   Qtd
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Situação
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider whitespace-nowrap">
                   Pagamento
                 </th>
-                <th className="border border-white/10 px-3 py-2 text-slate-300 font-semibold text-xs uppercase tracking-wider text-right whitespace-nowrap">
+                <th className="border border-white/10 px-3 py-2 text-slate-700 font-semibold text-xs uppercase tracking-wider text-right whitespace-nowrap">
                   Total
                 </th>
               </tr>
@@ -734,22 +734,22 @@ export default function DashboardAdmin({ onNavigate }) {
                     key={`${item.id_pedido}-${index}`}
                     className="hover:bg-white/10 transition-colors group"
                   >
-                    <td className="border border-white/10 px-3 py-1.5 text-slate-400 whitespace-nowrap">
+                    <td className="border border-white/10 px-3 py-1.5 text-slate-500 whitespace-nowrap">
                       {format(new Date(item.data_venda), "dd/MM/yy HH:mm")}
                     </td>
                     <td className="border border-white/10 px-3 py-1.5 text-white font-medium whitespace-nowrap truncate max-w-[150px]">
                       {item.cliente || "Consumidor"}
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-slate-300 min-w-[200px]">
+                    <td className="border border-white/10 px-3 py-1.5 text-slate-700 min-w-[200px]">
                       {item.produto}
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-slate-400 whitespace-nowrap text-center font-mono text-xs">
+                    <td className="border border-white/10 px-3 py-1.5 text-slate-500 whitespace-nowrap text-center font-mono text-xs">
                       {formatSize(item)}
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-slate-400">
+                    <td className="border border-white/10 px-3 py-1.5 text-slate-500">
                       {item.colecao || "-"}
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-sky-400 text-center font-mono font-bold bg-sky-500/5 group-hover:bg-transparent transition-colors">
+                    <td className="border border-white/10 px-3 py-1.5 text-sky-700 text-center font-mono font-bold bg-sky-500/5 group-hover:bg-transparent transition-colors">
                       {item.quantidade}
                     </td>
                     <td className="border border-white/10 px-3 py-1.5 whitespace-nowrap">
@@ -776,14 +776,14 @@ export default function DashboardAdmin({ onNavigate }) {
                             : item.status.replace("_", " ")}
                       </Badge>
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-slate-400 capitalize">
+                    <td className="border border-white/10 px-3 py-1.5 text-slate-500 capitalize">
                       {item.pagamento === "credit_card"
                         ? "Cartão"
                         : item.pagamento === "pickup"
                           ? "Retirada"
                           : item.pagamento || "-"}
                     </td>
-                    <td className="border border-white/10 px-3 py-1.5 text-right text-emerald-400 font-mono font-medium whitespace-nowrap bg-emerald-500/5 group-hover:bg-transparent transition-colors">
+                    <td className="border border-white/10 px-3 py-1.5 text-right text-emerald-700 font-mono font-medium whitespace-nowrap bg-emerald-500/5 group-hover:bg-transparent transition-colors">
                       {currencyFormatter(
                         parseFloat(item.valor_total_item) || 0,
                       )}
@@ -803,15 +803,15 @@ export default function DashboardAdmin({ onNavigate }) {
             </tbody>
             {/* --- NOVA LINHA DE TOTAIS --- */}
             {data?.filtered?.length > 0 && (
-              <tfoot className="sticky bottom-0 bg-[#051e47] z-10 shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
+              <tfoot className="sticky bottom-0 bg-navy-light z-10 shadow-[0_-4px_10px_rgba(0,0,0,0.2)]">
                 <tr>
                   <td
                     colSpan={5}
-                    className="border border-white/10 px-3 py-3 text-right text-slate-300 font-bold uppercase tracking-wider text-xs whitespace-nowrap"
+                    className="border border-white/10 px-3 py-3 text-right text-slate-700 font-bold uppercase tracking-wider text-xs whitespace-nowrap"
                   >
                     Totais do Período:
                   </td>
-                  <td className="border border-white/10 px-3 py-3 text-sky-400 text-center font-mono font-bold text-base bg-sky-500/10">
+                  <td className="border border-white/10 px-3 py-3 text-sky-700 text-center font-mono font-bold text-base bg-sky-500/10">
                     {data.filtered.reduce(
                       (acc, curr) => acc + (Number(curr.quantidade) || 0),
                       0,
@@ -819,9 +819,9 @@ export default function DashboardAdmin({ onNavigate }) {
                   </td>
                   <td
                     colSpan={2}
-                    className="border border-white/10 px-3 py-3 bg-[#0a275c]/50"
+                    className="border border-white/10 px-3 py-3 bg-navy-light/50"
                   ></td>
-                  <td className="border border-white/10 px-3 py-3 text-right text-emerald-400 font-mono font-bold text-base bg-emerald-500/10 whitespace-nowrap">
+                  <td className="border border-white/10 px-3 py-3 text-right text-emerald-700 font-mono font-bold text-base bg-emerald-500/10 whitespace-nowrap">
                     {currencyFormatter(
                       data.filtered.reduce(
                         (acc, curr) =>
