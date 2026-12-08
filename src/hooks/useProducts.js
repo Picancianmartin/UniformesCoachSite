@@ -27,17 +27,21 @@ const loadProducts = () => {
 export default function useProducts() {
   const [products, setProducts] = useState(cache || []);
   const [loading, setLoading] = useState(!cache);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     loadProducts()
       .then((data) => alive && setProducts(data))
-      .catch((error) => console.error("Erro ao buscar produtos:", error))
+      .catch((error) => {
+        console.error("Erro ao buscar produtos:", error);
+        if (alive) setFailed(true);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
   }, []);
 
-  return { products, loading };
+  return { products, loading, failed };
 }

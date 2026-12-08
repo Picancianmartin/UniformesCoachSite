@@ -24,6 +24,10 @@ import {
 import Header from "../components/Header";
 import ProductShelf from "../components/ProductShelf";
 import HeroBackdrop from "../components/HeroBackdrop";
+import {
+  CollectionBanners,
+  PhotoGallery,
+} from "../components/home/PhotoSections";
 import logodavid from "../assets/logodavid.png";
 import useIsDesktop from "../hooks/useIsDesktop";
 import useProducts from "../hooks/useProducts";
@@ -107,7 +111,11 @@ const SectionTitle = ({ children, subtitle }) => (
 const HomeScreen = ({ onNavigate, onSelectProduct, cartItems = [], user }) => {
   const isDesktop = useIsDesktop();
   const [storyOpen, setStoryOpen] = useState(isDesktop);
-  const { products, loading } = useProducts();
+  const { products, loading, failed } = useProducts();
+  const visibleProducts = useMemo(
+    () => products.filter(hasVisibleStock),
+    [products],
+  );
 
   const [slide, setSlide] = useState(0);
 
@@ -204,10 +212,7 @@ const HomeScreen = ({ onNavigate, onSelectProduct, cartItems = [], user }) => {
         products: visible.filter((p) => matchesFilter(p, shelf.filter)),
       }))
       .filter((shelf) => shelf.products.length > 0);
-    // Evita repetição: se uma vitrine de categoria mostraria a loja inteira e já
-    // existem vitrines menores (coleções), ela sai.
-    const partial = filled.filter((s) => s.products.length < visible.length);
-    return partial.length > 0 ? partial : filled.slice(0, 1);
+    return filled;
   }, [products]);
 
   return (
@@ -349,16 +354,43 @@ const HomeScreen = ({ onNavigate, onSelectProduct, cartItems = [], user }) => {
             ))}
           </div>
         )}
-        {shelves.map((shelf) => (
-          <ProductShelf
-            key={shelf.title}
-            title={shelf.title}
-            subtitle={shelf.subtitle}
-            products={shelf.products}
-            onSelectProduct={onSelectProduct}
-            onSeeAll={() => goToFilter(shelf.filter)}
-          />
+        {failed && (
+          <div className="text-center py-8">
+            <p className="text-sm text-white/70 mb-3">
+              Não conseguimos carregar os produtos agora.
+            </p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-2 rounded-full border border-white/20 text-xs font-bold uppercase tracking-wide text-white"
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
+        {/* Vitrines em carrossel, com os cartazes das coleções depois das primeiras */}
+        {shelves.map((shelf, index) => (
+          <React.Fragment key={shelf.title}>
+            <ProductShelf
+              title={shelf.title}
+              subtitle={shelf.subtitle}
+              products={shelf.products}
+              onSelectProduct={onSelectProduct}
+              onSeeAll={() => goToFilter(shelf.filter)}
+            />
+            {index === Math.min(1, shelves.length - 1) && (
+              <CollectionBanners
+                products={visibleProducts}
+                onSelectFilter={goToFilter}
+              />
+            )}
+          </React.Fragment>
         ))}
+
+        <PhotoGallery
+          products={visibleProducts}
+          onSelectProduct={onSelectProduct}
+        />
 
         {/* --- DEPOIMENTOS (aparece ao preencher TESTIMONIALS em config/store.js) --- */}
         {TESTIMONIALS.length > 0 && (

@@ -13,6 +13,8 @@ import ProductDetailScreen from "./screens/ProductDetailScreen";
 import CartScreen from "./screens/CartScreen";
 import SignupScreen from "./screens/SignupScreen";
 import PaymentScreen from "./screens/PaymentScreen";
+import PaymentPixAutoScreen from "./screens/PaymentPixAutoScreen";
+import { PAYMENT_MODE } from "./config/store";
 import ConfirmationScreen from "./screens/ConfirmationScreen";
 import AccountScreen from "./screens/AccountScreen";
 import AdminScreen from "./screens/AdminScreen";
@@ -34,12 +36,17 @@ const readSavedUser = () => {
   }
 };
 
+const PaymentComponent =
+  PAYMENT_MODE === "auto" ? PaymentPixAutoScreen : PaymentScreen;
+
 export default function App() {
   // Cadastro salvo neste navegador (lembra o cliente entre visitas).
   const [user, setUser] = useState(readSavedUser);
   // Pix em aberto de uma visita anterior: volta direto para a tela de pagamento.
   const [screen, setScreenState] = useState(() =>
-    readSavedUser().name && localStorage.getItem("coach_pending_order")
+    PAYMENT_MODE === "auto" &&
+    readSavedUser().name &&
+    localStorage.getItem("coach_pending_order")
       ? "payment"
       : "home",
   );
@@ -304,7 +311,7 @@ export default function App() {
     ),
 
     payment: (
-      <PaymentScreen
+      <PaymentComponent
         onNavigate={setScreen}
         cartItems={cart}
         user={user}
